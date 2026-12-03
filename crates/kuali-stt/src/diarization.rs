@@ -596,6 +596,8 @@ impl Diarizer {
                 start: turn.start,
                 end: turn.end,
                 speaker: turn.speaker as i32,
+                // Our reconstruction does not compute Sherpa confidence scores.
+                confidence: 0.0,
             })
             .collect();
         let segments = normalize_segments(raw, duration_ms, offset_ms);
@@ -833,6 +835,7 @@ mod tests {
             start,
             end,
             speaker,
+            confidence: 0.0,
         };
         let turns = normalize_segments(
             vec![

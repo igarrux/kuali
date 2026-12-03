@@ -187,12 +187,11 @@ fn main() {
 
             TrayIconBuilder::new()
                 .tooltip("Kuali")
-                .icon(
+                .icon_templated(
                     app.default_window_icon()
                         .expect("Kuali necesita un icono")
                         .clone(),
                 )
-                .icon_as_template(true)
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click {
                         button,

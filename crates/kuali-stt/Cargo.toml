@@ -12,7 +12,7 @@ futures.workspace = true
 reqwest.workspace = true
 rubato.workspace = true
 sha2.workspace = true
-sherpa-onnx = "=1.13.7"
+sherpa-onnx = "=2.0.3"
 symphonia = { workspace = true, features = ["aac", "alac", "flac", "isomp4", "ogg", "pcm", "vorbis", "wav"] }
 thiserror.workspace = true
 tokio.workspace = true
