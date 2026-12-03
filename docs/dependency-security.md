@@ -7,13 +7,17 @@ It does not assert that the dependency graph is vulnerability-free.
 ## Versions and compatibility
 
 - Website: Wrangler 4.170.0, sharp 0.35.6, ws 8.23.1, undici 7.30.2.
-- Miniflare pins older sharp/ws releases. Scoped npm overrides keep their same
+- Miniflare pins older sharp/ws releases. npm overrides keep their same
   API lines while selecting patched releases. Remove the overrides when the
   upstream dependency requirements include these fixes.
 - Native: Sherpa ONNX and its sys crate 2.0.3, Tauri updater 2.14.1,
   zip 9.9.0, rusqlite 0.43.0 with bundled SQLite.
 - Rust 1.94 is required by the resolved Tauri plugin graph. Node 22.12+ is
   required by Wrangler. CI, release builds and contributor docs match.
+
+The API migrations preserve timestamp validation when reading SQLite values,
+initialize the new Sherpa segment confidence field, and use Tauri's supported
+templated tray icon builder.
 
 ## Audit status
 
