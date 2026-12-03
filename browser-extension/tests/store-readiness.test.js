@@ -34,8 +34,8 @@ test("the recording indicator stays compact, movable, and out of Meet controls",
   assert.match(content, /pointerdown/);
 });
 
-test("both store locales contain a name and description", () => {
-  for (const locale of ["en", "es_419"]) {
+test("every store locale contains a name and description", () => {
+  for (const locale of ["en", "es_419", "ru"]) {
     const messages = JSON.parse(read(`_locales/${locale}/messages.json`));
     assert(messages.appName.message);
     assert(messages.appDescription.message.length >= 40);
@@ -71,12 +71,14 @@ test("localized store summaries fit the 132-character limit", () => {
   }
 });
 
-test("store copy marks Teams and Zoom as experimental with partial support", () => {
+test("store copy marks Teams, Zoom, and Telemost as experimental with partial support", () => {
   const english = read("store/listing.en.md");
   const spanish = read("store/listing.es-419.md");
 
   assert.match(english, /Google Meet support is stable/);
-  assert.match(english, /Microsoft Teams and Zoom support is experimental[\s\S]*partial/);
+  assert.match(english, /Microsoft Teams, Zoom, and Yandex Telemost\s+support is experimental[\s\S]*partial/);
+  assert.match(english, /not affiliated with Google, Microsoft, Zoom, or Yandex/);
   assert.match(spanish, /Google Meet tiene soporte estable/);
-  assert.match(spanish, /Microsoft Teams y Zoom tienen soporte[\s\S]*experimental y parcial/);
+  assert.match(spanish, /Microsoft Teams, Zoom y Yandex Telemost\s+tienen soporte[\s\S]*experimental y parcial/);
+  assert.match(spanish, /no está afiliado con Google, Microsoft, Zoom ni Yandex/);
 });

@@ -1,3 +1,5 @@
+import { RUSSIAN_TRANSLATIONS } from "./i18n-ru.js";
+
 export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Saltar al contenido": "Skip to content",
   "Ir a Inicio": "Go to Home",
@@ -12,6 +14,7 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   Inicio: "Home",
   Tareas: "Tasks",
   Preguntar: "Ask",
+  "Preguntar a la IA sobre tus reuniones": "Ask AI about your meetings",
   "Memoria de reuniones": "Meeting memory",
   "Importar audio": "Import audio",
   "Audio local": "Local audio",
@@ -313,6 +316,7 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   Equilibrado: "Balanced",
   Preciso: "Precise",
   "Máxima precisión": "Highest accuracy",
+  "Solo ruso": "Russian only",
   "Transcripción en vivo rápida y precisa para la mayoría de reuniones.":
     "Fast, accurate live transcription for most meetings.",
   "Más fidelidad sin dejar de priorizar una transcripción ágil en tiempo real.":
@@ -321,6 +325,9 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
     "Better recognition for difficult audio, accents, and mixed-language vocabulary.",
   "La mayor fidelidad disponible en Kuali, con una cuantización conservadora.":
     "Kuali's highest available fidelity, with conservative quantization.",
+  "Reconocimiento dedicado al ruso, con puntuación. Fija el idioma del audio en ruso.":
+    "Dedicated Russian recognition with punctuation. Locks the audio language to Russian.",
+  "GigaAM v3 — solo ruso, con puntuación": "GigaAM v3 — Russian only, with punctuation",
   "≈ {memory} de RAM": "≈ {memory} RAM",
   Descargado: "Downloaded",
   "{technicalName}. Listo para usar; la RAM indicada es una estimación y varía según el sistema.":
@@ -412,6 +419,8 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   Hablar: "Speak",
   "Usar actividad de voz": "Use Voice Activity",
   "Kuali no solicita": "Kuali does not request",
+  "Kuali no solicita Administrador ni acceso para leer tu historial de mensajes.":
+    "Kuali does not request Administrator or access to read your message history.",
   "ni acceso para leer tu historial de mensajes.": "or access to read your message history.",
   "Abrir autorización otra vez": "Open authorization again",
   "Ya autoricé · conectar": "I authorized it · connect",
@@ -458,8 +467,11 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Instalar en Arc": "Install in Arc",
   "Chrome Web Store también permite instalar extensiones en Edge, Brave y Arc.":
     "The Chrome Web Store also supports installing extensions in Edge, Brave, and Arc.",
+  "Meet, Teams y Zoom": "Meet, Teams, and Zoom",
   "Google Meet tiene soporte estable. Microsoft Teams y Zoom tienen soporte experimental y parcial.":
     "Google Meet has stable support. Microsoft Teams and Zoom have experimental, partial support.",
+  "Google Meet tiene soporte estable. Microsoft Teams, Zoom y Yandex Telemost tienen soporte experimental y parcial.":
+    "Google Meet has stable support. Microsoft Teams, Zoom, and Yandex Telemost have experimental, partial support.",
   "Instalación manual": "Manual installation",
   "Úsala solamente si la tienda no está disponible. Abre el administrador del navegador, activa":
     "Use this only when the store is unavailable. Open the browser's extension manager, enable",
@@ -552,6 +564,7 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Calidad, velocidad e idioma del audio.": "Audio quality, speed, and language.",
   "Modelo de Whisper": "Whisper model",
   "Idioma del audio": "Audio language",
+  "Este modelo solo reconoce ruso.": "This model recognizes Russian only.",
   Español: "Spanish",
   Inglés: "English",
   "Detectar automáticamente (no recomendado)": "Detect automatically (not recommended)",
@@ -567,6 +580,8 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   Añadir: "Add",
   "Whisper usará estas grafías como contexto desde la próxima llamada.":
     "Whisper will use these spellings as context starting with the next call.",
+  "El modelo seleccionado no usa el vocabulario personalizado; se conserva para los modelos de Whisper.":
+    "The selected model does not use the custom vocabulary; it is kept for Whisper models.",
   Almacenamiento: "Storage",
   "Dónde guardar los pesos descargables del modelo.": "Where to store downloadable model weights.",
   "Carpeta de los modelos": "Models folder",
@@ -626,6 +641,7 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Haz que Kuali esté disponible antes de que empiece la llamada.":
     "Make Kuali available before the call starts.",
   "Idioma de la interfaz": "Interface language",
+  "🌐 Automático (idioma del sistema)": "🌐 Automatic (system language)",
   "Automático (idioma del sistema)": "Automatic (system language)",
   "Solo cambia la interfaz; no modifica el idioma del audio ni del resumen.":
     "Only changes the interface; it does not affect audio or summary language.",
@@ -685,7 +701,7 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Terminando transcripción…": "Finishing transcript…",
   "Sacando el resumen…": "Generating summary…",
   "Verificando modelo…": "Verifying model…",
-  "Cargando Whisper…": "Loading Whisper…",
+  "Cargando el modelo…": "Loading the model…",
   Desactivado: "Disabled",
   "Sin conexión": "Not connected",
   Editar: "Edit",
@@ -1061,6 +1077,10 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   biblioteca: "library",
 });
 
+/** Spanish is the source language; every other one maps its strings. */
+const TRANSLATIONS = Object.freeze({ en: ENGLISH_TRANSLATIONS, ru: RUSSIAN_TRANSLATIONS });
+const INTERFACE_LANGUAGES = Object.freeze(["es", "en", "ru"]);
+
 let preference = "auto";
 let language = resolveLanguage(preference);
 const originalText = new WeakMap();
@@ -1072,12 +1092,13 @@ function normalizedLocale(locale) {
 
 export function detectLanguage(languages = []) {
   const primary = languages.find((entry) => String(entry || "").trim());
-  return normalizedLocale(primary).split("-")[0] === "es" ? "es" : "en";
+  const code = normalizedLocale(primary).split("-")[0];
+  return INTERFACE_LANGUAGES.includes(code) ? code : "en";
 }
 
 export function resolveLanguage(value, languages = browserLanguages()) {
   const normalized = String(value || "auto").trim().toLowerCase();
-  if (normalized === "es" || normalized === "en") return normalized;
+  if (INTERFACE_LANGUAGES.includes(normalized)) return normalized;
   return detectLanguage(languages);
 }
 
@@ -1091,9 +1112,22 @@ function interpolate(value, variables) {
   return value.replaceAll(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => String(variables[key] ?? `{${key}}`));
 }
 
+/**
+ * A string in the current language, or `undefined` when it has none. Missing
+ * Russian strings fall back to English. A plural entry maps `Intl.PluralRules`
+ * categories to text, because Russian needs more forms than Spanish.
+ */
+function lookup(spanish, variables = {}) {
+  if (language === "es") return spanish;
+  const value = TRANSLATIONS[language][spanish] ?? ENGLISH_TRANSLATIONS[spanish];
+  if (value === undefined || typeof value === "string") return value;
+  // Counts may arrive formatted for display, such as `1 000` in Russian.
+  const amount = Number(String(variables.count ?? variables.n).replace(/\s/g, ""));
+  return value[new Intl.PluralRules(language).select(amount)] ?? value.other;
+}
+
 export function t(spanish, variables = {}) {
-  const translated = language === "en" ? (ENGLISH_TRANSLATIONS[spanish] ?? spanish) : spanish;
-  return interpolate(translated, variables);
+  return interpolate(lookup(spanish, variables) ?? spanish, variables);
 }
 
 export function currentLanguage() {
@@ -1101,7 +1135,7 @@ export function currentLanguage() {
 }
 
 export function currentLocale() {
-  return language === "es" ? "es" : "en";
+  return language;
 }
 
 export function languagePreference() {
@@ -1119,7 +1153,7 @@ function translateTextNode(node) {
   const source = originalText.get(node);
   const key = normalizedText(source);
   if (!key) return;
-  const value = language === "en" ? ENGLISH_TRANSLATIONS[key] : key;
+  const value = lookup(key);
   if (!value) return;
   const leading = source.match(/^\s*/)?.[0] ?? "";
   const trailing = source.match(/\s*$/)?.[0] ?? "";
@@ -1134,10 +1168,7 @@ function translateAttributes(element) {
     if (!element.hasAttribute(name)) continue;
     if (!originals.has(name)) originals.set(name, element.getAttribute(name));
     const source = originals.get(name);
-    element.setAttribute(
-      name,
-      language === "en" ? (ENGLISH_TRANSLATIONS[source] ?? source) : source,
-    );
+    element.setAttribute(name, lookup(source) ?? source);
   }
 }
 
@@ -1151,7 +1182,7 @@ export function localizeStaticDocument(root = document) {
 }
 
 export function setLanguagePreference(value, { notify = true } = {}) {
-  preference = ["es", "en"].includes(value) ? value : "auto";
+  preference = INTERFACE_LANGUAGES.includes(value) ? value : "auto";
   const next = resolveLanguage(preference);
   const changed = next !== language;
   language = next;

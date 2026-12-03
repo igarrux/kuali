@@ -33,8 +33,8 @@ Kuali listens to live calls, transcribes them on your computer, and keeps every
 speaker attached to their words. Meetings become a searchable library with live
 transcripts, summaries, decisions, questions, and participant-owned tasks.
 
-Raw audio is processed in memory by Whisper and Silero. It is never retained as
-an audio recording and never sent to a Kuali-operated service.
+Raw audio is processed in memory by Whisper or GigaAM and Silero. It is never
+retained as an audio recording and never sent to a Kuali-operated service.
 
 ## Why Kuali
 
@@ -45,7 +45,7 @@ Kuali is built around participants, not around one mixed system-audio file:
   participant context with live audio. Kuali does not need to guess afterward
   with post-recording diarization.
 - **Discord and Google Meet setup is deliberately simple: three short steps.**
-  The bilingual guide shows the real controls, saves progress, and avoids
+  The localized guide shows the real controls, saves progress, and avoids
   manual OAuth URLs, configuration files, and browser developer mode.
 - **Your existing AI setup can generate the insights.** Kuali can reuse an
   authenticated Claude Code, Codex, or Gemini CLI session. It also supports
@@ -64,9 +64,9 @@ Kuali is built around participants, not around one mixed system-audio file:
 
 The native desktop core is written in Rust. The Discord bot and gateway run
 from your Mac, while browser meetings use a loopback connection to the same
-machine. Kuali loads Whisper only when an active meeting needs it and releases
-the model from RAM after the final active meeting ends. The project is free and
-open source; no Kuali subscription or hosted account is required.
+machine. Kuali loads the speech model only when an active meeting needs it and
+releases it from RAM after the final active meeting ends. The project is free
+and open source; no Kuali subscription or hosted account is required.
 
 Learn about the dedicated
 [Discord transcription](https://kuali.garrux.dev/discord-meeting-transcription/)
@@ -84,13 +84,15 @@ workflows on the official website.
 - Interactive Discord delivery with summaries, key points, decisions,
   questions, tasks, paginated transcripts, and complete downloads.
 - Automatic Discord following with an immediate pause control.
-- Experimental browser capture for Microsoft Teams and Zoom, with partial
-  support while their integrations are validated and improved.
+- Experimental browser capture for Microsoft Teams, Zoom, and Yandex Telemost,
+  with partial support while their integrations are validated and improved.
 - Separate concurrent meetings without shared participants, clocks, or state.
 - Native Rust desktop core with about 40 MB of observed memory use while idle.
-- On-demand Whisper lifecycle: one model is shared by active meetings and
+- On-demand speech-model lifecycle: one model is shared by active meetings and
   released from RAM after the final meeting ends.
 - Local Whisper inference with Metal acceleration and Silero voice detection.
+- Optional Russian-only GigaAM engine that runs on the CPU; see
+  [Russian transcription](docs/russian-transcription.md).
 - Searchable meeting library with transcript excerpts, channel folders, and
   Markdown or JSON export.
 - Questions answered across past meetings from Discord or the desktop app, with
@@ -98,8 +100,8 @@ workflows on the official website.
 - Optional summaries, key points, decisions, questions, and tasks by participant.
 - Task filters by person, meeting, status, and date range.
 - Signed webhooks containing the completed meeting and full transcript.
-- English and Spanish interface, guided setup, menu-bar controls, and launch at
-  login.
+- English, Spanish, and Russian interface, guided setup, menu-bar
+  controls, and launch at login.
 
 ## Quick start
 
@@ -167,9 +169,9 @@ present, inside the server where the command was used. This is not a filter
 applied to results: meetings outside that set are never retrieved, so the model
 never sees them and cannot quote them. Attending silently still counts, and
 browser meetings are excluded because a Discord account cannot be matched
-against a Google Meet, Teams, or Zoom participant. Answers are always ephemeral
-and cite the meetings they rest on, so a claim about what the team decided can
-be checked.
+against a Google Meet, Teams, Zoom, or Telemost participant. Answers are always
+ephemeral and cite the meetings they rest on, so a claim about what the team
+decided can be checked.
 
 The desktop application has the same feature under **Ask**, without the
 participant restriction: it runs on the machine that recorded the meetings, for
@@ -211,10 +213,21 @@ and labels mixed audio honestly instead of inventing an attribution.
 | Google Meet | Stable |
 | Microsoft Teams | Experimental · partial support |
 | Zoom | Experimental · partial support |
+| Yandex Telemost | Experimental · partial support |
 
-Teams and Zoom have not yet received the same depth of real-world testing as
-Discord and Google Meet. Their capture, participant identity, or speaker
-separation may be incomplete in some meeting modes while support improves.
+Teams, Zoom, and Yandex Telemost have not yet received the same depth of
+real-world testing as Discord and Google Meet. Their capture, participant
+identity, or speaker separation may be incomplete
+in some meeting modes while support improves.
+
+Telemost mixes all remote participants into a single audio stream on its
+server, so it has no per-participant tracks. Kuali reads Telemost's own
+per-participant voice-activity flags and roster from the meeting page, locally
+in the browser, and routes the mixed audio to whoever was speaking. Overlapping
+speech is credited to whoever started speaking most recently, and very short
+interjections or sound Telemost does not flag as speech appear under the shared
+room speaker. Behavior with more than about 12 participants is not verified
+yet. Your own microphone is captured separately.
 
 ## Resource use
 
@@ -259,7 +272,7 @@ permissions in Kuali's configuration file.
 |---|---|
 | Raw audio | Processed in memory; not saved as an audio file |
 | Transcripts and meeting metadata | Stored locally in Kuali's application-data directory |
-| Whisper model weights | Stored in the directory selected by the user |
+| Whisper and GigaAM model weights | Stored in the directory selected by the user |
 | LLM requests | Disabled by the **Summaries and tasks** switch; otherwise sent only to the configured provider |
 | A local CLI as the provider | Runs with no tools, an emptied environment, and a kernel sandbox: it cannot see your home folder or write to disk |
 | Webhooks | Disabled until the user creates and enables a subscription |
@@ -271,7 +284,7 @@ responsible for using them appropriately. See the full [privacy policy](PRIVACY.
 ### Data locations
 
 ```text
-~/.kuali/                                      Whisper and Silero weights
+~/.kuali/                                      Whisper, GigaAM, and Silero weights
 
 ~/Library/Application Support/com.onwev.Kuali/
 └── meetings/<id>/
@@ -282,9 +295,9 @@ responsible for using them appropriately. See the full [privacy policy](PRIVACY.
 ```
 
 **Settings → Data → Reset Kuali** removes Kuali-owned configuration, meetings,
-logs, and Whisper weights after typed confirmation. It preserves the bundled
-runtime, Silero, the browser extension, and unrelated files in external model
-directories.
+logs, and Whisper and GigaAM weights after typed confirmation. It preserves the
+bundled runtime, Silero, the browser extension, and other files in external
+model directories that Kuali did not download.
 
 ## Integrations
 
@@ -339,11 +352,11 @@ npm run test:e2e:meet
 | `crates/kuali-core` | Shared types and configuration |
 | `crates/kuali-discord` | Discord lifecycle, consent, and per-speaker audio |
 | `crates/kuali-meet` | Local browser-meeting ingest and wire protocol |
-| `crates/kuali-stt` | Segmentation, Silero VAD, Whisper, and model storage |
+| `crates/kuali-stt` | Segmentation, Silero VAD, Whisper, GigaAM, and model storage |
 | `crates/kuali-llm` | LLM providers and structured meeting insights |
 | `crates/kuali-store` | Persistence, search, and export |
 | `crates/kuali-engine` | Concurrent meeting orchestration |
-| `src-tauri` / `src` | Desktop backend and bilingual interface |
+| `src-tauri` / `src` | Desktop backend and localized interface |
 | `browser-extension` | Browser capture extension |
 
 ## Community

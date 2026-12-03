@@ -34,8 +34,8 @@ quién dijo cada cosa. Las reuniones se convierten en una biblioteca con
 transcripción en vivo, búsqueda, resúmenes, decisiones, preguntas y tareas por
 participante.
 
-Whisper y Silero procesan el audio en memoria. Kuali no conserva una grabación
-de audio ni la envía a un servicio operado por el proyecto.
+Whisper (o GigaAM) y Silero procesan el audio en memoria. Kuali no conserva una
+grabación de audio ni la envía a un servicio operado por el proyecto.
 
 ## Por qué Kuali
 
@@ -47,7 +47,7 @@ con todo el audio mezclado:
   el contexto del participante junto al audio. Kuali no tiene que adivinar
   después mediante diarización sobre una grabación.
 - **Configurar Discord y Google Meet es extremadamente simple: tres pasos
-  cortos.** La guía bilingüe muestra los controles reales, guarda el progreso y
+  cortos.** La guía traducida muestra los controles reales, guarda el progreso y
   evita URLs de OAuth manuales, archivos de configuración y el modo
   desarrollador del navegador.
 - **La IA que ya usas puede generar los resultados.** Kuali reutiliza sesiones
@@ -68,8 +68,8 @@ con todo el audio mezclado:
 
 El núcleo nativo de escritorio está escrito en Rust. El bot y el gateway de
 Discord corren desde tu Mac, mientras que las reuniones del navegador usan una
-conexión loopback hacia la misma computadora. Kuali carga Whisper solo cuando
-una reunión activa lo necesita y libera el modelo de la RAM al finalizar la
+conexión loopback hacia la misma computadora. Kuali carga el modelo de voz solo
+cuando una reunión activa lo necesita y lo libera de la RAM al finalizar la
 última reunión activa. El proyecto es gratis y open source; no requiere una
 suscripción ni una cuenta alojada por Kuali.
 
@@ -89,14 +89,16 @@ en el sitio oficial.
 - Entrega interactiva en Discord con resumen, puntos clave, decisiones,
   preguntas, tareas, transcripción paginada y descargas completas.
 - Seguimiento automático en Discord con un control inmediato para pausarlo.
-- Captura experimental para Microsoft Teams y Zoom, con soporte parcial mientras
-  se validan y mejoran sus integraciones.
+- Captura experimental para Microsoft Teams, Zoom y Yandex Telemost, con soporte
+  parcial mientras se validan y mejoran sus integraciones.
 - Varias reuniones simultáneas con participantes, relojes y estado independientes.
 - Núcleo de escritorio nativo en Rust con cerca de 40 MB de memoria observada
   mientras está en espera.
-- Ciclo de Whisper bajo demanda: las reuniones activas comparten un modelo y se
-  libera de la RAM al finalizar la última.
+- Ciclo del modelo de voz bajo demanda: las reuniones activas comparten un
+  modelo y se libera de la RAM al finalizar la última.
 - Whisper local con aceleración Metal y detección de voz mediante Silero.
+- Motor GigaAM opcional solo para ruso, que corre en la CPU; consulta
+  [Transcripción en ruso](docs/russian-transcription.md).
 - Biblioteca con búsqueda dentro de la transcripción, carpetas por canal y
   exportación Markdown o JSON.
 - Preguntas respondidas sobre reuniones pasadas desde Discord o la app, con
@@ -105,8 +107,8 @@ en el sitio oficial.
   completamente opcionales.
 - Filtros de tareas por persona, reunión, estado y rango de fechas.
 - Webhooks firmados con la reunión terminada y su transcripción completa.
-- Interfaz en español e inglés, configuración guiada, controles en la barra de
-  menús e inicio automático.
+- Interfaz en español, inglés y ruso, configuración guiada, controles en la
+  barra de menús e inicio automático.
 
 ## Inicio rápido
 
@@ -176,8 +178,8 @@ aplicado a los resultados: las reuniones fuera de ese conjunto nunca se
 recuperan, así que el modelo no las ve y no puede citarlas. Haber estado en
 silencio también cuenta, y las reuniones de navegador quedan excluidas porque
 una cuenta de Discord no puede corresponderse con un participante de Google
-Meet, Teams o Zoom. Las respuestas son siempre efímeras y citan las reuniones en
-las que se apoyan, para que puedas comprobar lo que se afirma.
+Meet, Teams, Zoom o Telemost. Las respuestas son siempre efímeras y citan las
+reuniones en las que se apoyan, para que puedas comprobar lo que se afirma.
 
 La aplicación de escritorio tiene lo mismo en **Preguntar**, sin la restricción
 por participación: se ejecuta en la máquina que grabó las reuniones, para quien
@@ -222,11 +224,22 @@ inventar quién habló.
 | Google Meet | Estable |
 | Microsoft Teams | Experimental · soporte parcial |
 | Zoom | Experimental · soporte parcial |
+| Yandex Telemost | Experimental · soporte parcial |
 
-Teams y Zoom todavía no tienen el mismo nivel de pruebas en reuniones reales
-que Discord y Google Meet. La captura, la identidad de participantes o la
-separación de hablantes pueden ser incompletas en algunos modos mientras mejora
-el soporte.
+Teams, Zoom y Yandex Telemost todavía no tienen el mismo nivel de pruebas en
+reuniones reales que Discord y Google Meet. La captura, la identidad de
+participantes o la separación de hablantes pueden ser incompletas en algunos
+modos mientras mejora el soporte.
+
+Telemost mezcla a todos los participantes remotos en un solo flujo de audio en
+su servidor, así que no hay pistas por participante. Kuali lee, en local y desde
+la página de la reunión, los indicadores de actividad de voz y la lista de
+participantes que da el propio Telemost, y asigna el audio mezclado a quien
+estaba hablando. El habla superpuesta se atribuye a quien empezó a hablar más
+recientemente, y las interjecciones muy cortas o el sonido que Telemost no
+marca como voz aparecen bajo el hablante compartido «Sala». El comportamiento
+con más de unos 12 participantes aún no está verificado. Tu propio micrófono se
+captura por separado.
 
 ## Uso de recursos
 
@@ -272,7 +285,7 @@ permisos `0600` en el archivo de configuración de Kuali.
 |---|---|
 | Audio | Se procesa en memoria; no se guarda como archivo de audio |
 | Transcripciones y metadatos | Se guardan localmente en los datos de Kuali |
-| Pesos de Whisper | Se guardan en la carpeta elegida por el usuario |
+| Pesos de Whisper y GigaAM | Se guardan en la carpeta elegida por el usuario |
 | Solicitudes a LLM | El interruptor **Resúmenes y tareas** las desactiva; si está activo, van únicamente al proveedor configurado |
 | CLI local como proveedor | Se ejecuta sin herramientas, con el entorno vacío y encerrada por el núcleo: no ve tu carpeta personal ni puede escribir en el disco |
 | Webhooks | Permanecen desactivados hasta crear y habilitar una suscripción |
@@ -285,7 +298,7 @@ siendo responsable de utilizarlos correctamente. Consulta la
 ### Ubicaciones de datos
 
 ```text
-~/.kuali/                                      Pesos de Whisper y Silero
+~/.kuali/                                      Pesos de Whisper, GigaAM y Silero
 
 ~/Library/Application Support/com.onwev.Kuali/
 └── meetings/<id>/
@@ -296,9 +309,9 @@ siendo responsable de utilizarlos correctamente. Consulta la
 ```
 
 **Ajustes → Datos → Restablecer Kuali** elimina la configuración, reuniones,
-registros y pesos de Whisper que pertenecen a Kuali después de pedir una frase
-de confirmación. Conserva el runtime, Silero, la extensión y cualquier archivo
-ajeno dentro de carpetas externas.
+registros y pesos de Whisper y GigaAM que pertenecen a Kuali después de pedir
+una frase de confirmación. Conserva el runtime, Silero, la extensión y
+cualquier archivo ajeno dentro de carpetas externas.
 
 ## Webhooks
 
@@ -353,11 +366,11 @@ npm run test:e2e:meet
 | `crates/kuali-core` | Tipos compartidos y configuración |
 | `crates/kuali-discord` | Discord, consentimiento y audio por hablante |
 | `crates/kuali-meet` | Receptor local y protocolo de reuniones del navegador |
-| `crates/kuali-stt` | Segmentación, Silero, Whisper y almacenamiento de modelos |
+| `crates/kuali-stt` | Segmentación, Silero, Whisper, GigaAM y almacenamiento de modelos |
 | `crates/kuali-llm` | Proveedores y resultados estructurados |
 | `crates/kuali-store` | Persistencia, búsqueda y exportación |
 | `crates/kuali-engine` | Coordinación de reuniones simultáneas |
-| `src-tauri` / `src` | Backend de escritorio e interfaz bilingüe |
+| `src-tauri` / `src` | Backend de escritorio e interfaz traducida |
 | `browser-extension` | Extensión de captura para el navegador |
 
 ## Comunidad

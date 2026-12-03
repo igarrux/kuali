@@ -74,6 +74,7 @@ const state = {
   models: [],
   modelsDirectory: "",
   customVocabulary: [],
+  languageBeforeLock: null,
   settingsTab: "discord",
   discordEditing: true,
   /** Provider catalog with availability state. */
@@ -222,7 +223,7 @@ function speakerDisplayName(speaker) {
 }
 
 function isWebMeeting(meta) {
-  return ["Google Meet", "Microsoft Teams", "Zoom", "Reunión web"].includes(meta?.guildName);
+  return ["Google Meet", "Microsoft Teams", "Zoom", "Yandex Telemost", "Reunión web"].includes(meta?.guildName);
 }
 
 function meetingForEvent(meetingId) {
@@ -427,7 +428,7 @@ function shortDate(iso) {
 function meetingTitle(meta) {
   if (meta.displayTitle?.trim()) return meta.displayTitle.trim();
   if (meetingPlatform(meta) === "audio-file") return meta.channelName;
-  if (["Google Meet", "Microsoft Teams", "Zoom"].includes(meta.guildName)) {
+  if (["Google Meet", "Microsoft Teams", "Zoom", "Yandex Telemost"].includes(meta.guildName)) {
     return t("Reunión de {platform}", { platform: meta.guildName });
   }
   return `${meta.guildName} · ${meta.channelName}`;
@@ -601,7 +602,7 @@ function renderStatus() {
     state.status === "joining"
       ? {
           verifying: t("Verificando modelo…"),
-          loading: t("Cargando Whisper…"),
+          loading: t("Cargando el modelo…"),
         }[state.modelState.state]
       : null;
   let [text, dotClass] = modelPreparation
@@ -1381,6 +1382,7 @@ function meetingPlatform(meta) {
   if (meta?.guildName === "Google Meet") return "google-meet";
   if (meta?.guildName === "Microsoft Teams") return "teams";
   if (meta?.guildName === "Zoom") return "zoom";
+  if (meta?.guildName === "Yandex Telemost") return "telemost";
   return "discord";
 }
 
@@ -1396,6 +1398,7 @@ const PLATFORM_ICONS = {
   "google-meet": "brand-meet",
   teams: "brand-teams",
   zoom: "brand-zoom",
+  telemost: "brand-telemost",
   "audio-file": "waveform",
 };
 
@@ -1428,7 +1431,7 @@ function renderLiveMeetingList() {
     const participants = meeting.speakers.filter(isMeetingParticipant).length;
     meta.textContent = t("{count} {people} · Transcribiendo", {
       count: participants || "—",
-      people: t(participants === 1 ? "participante" : "participantes"),
+      people: t(participants === 1 ? "participante" : "participantes", { count: participants }),
     });
     copy.append(title, meta);
     const pulse = document.createElement("span");
@@ -5369,6 +5372,7 @@ function renderAudioLanguages() {
 
 async function openSettings() {
   closeWhisperModelPicker();
+  state.languageBeforeLock = null;
   let snapshot;
   [state.config, state.models, state.modelsDirectory, snapshot] = await Promise.all([
     invoke("get_config"),
@@ -5415,6 +5419,7 @@ async function openSettings() {
   state.customVocabulary = [...(c.whisper["custom-vocabulary"] ?? [])];
   $("cfg-vocabulary-input").value = "";
   renderCustomVocabulary();
+  applyModelLimits();
   updateModelsDirectoryHint();
   updateModelHint();
   renderInstalledModels();
@@ -5556,7 +5561,35 @@ function selectWhisperModel(modelId, { updateHint = true } = {}) {
     option.setAttribute("aria-selected", String(selected));
     option.tabIndex = selected ? 0 : -1;
   }
+  applyModelLimits();
   if (updateHint) updateModelHint();
+}
+
+/** Locks the audio language and vocabulary to what the selected model supports. */
+function applyModelLimits() {
+  const model = state.models.find((candidate) => candidate.id === $("cfg-model").value);
+  const fixedLanguage = model?.fixedLanguage ?? null;
+  const language = $("cfg-language");
+  if (fixedLanguage) {
+    if (!language.disabled) state.languageBeforeLock = language.value;
+    language.value = fixedLanguage;
+  } else if (language.disabled && state.languageBeforeLock) {
+    language.value = state.languageBeforeLock;
+  }
+  language.disabled = Boolean(fixedLanguage);
+  $("cfg-language-fixed").hidden = !fixedLanguage;
+
+  const vocabulary = model?.supportsVocabulary !== false;
+  $("cfg-vocabulary-input").disabled = !vocabulary;
+  $("btn-add-vocabulary").disabled = !vocabulary;
+  $("vocabulary-whisper-hint").hidden = !vocabulary;
+  $("vocabulary-unsupported").hidden = vocabulary;
+}
+
+/** The audio language the user picked, ignoring a model's lock. */
+function chosenAudioLanguage() {
+  const language = $("cfg-language");
+  return language.disabled ? state.languageBeforeLock ?? language.value : language.value;
 }
 
 function closeWhisperModelPicker(returnFocus = false) {
@@ -7134,7 +7167,8 @@ function wireUp() {
       // it moments ago and has not saved Settings yet.
       const storageConfig = structuredClone(state.config);
       storageConfig.whisper["models-directory"] = $("cfg-models-directory").value.trim() || null;
-      storageConfig.whisper.language = $("cfg-language").value;
+      // The new model is not selected yet, so keep the user's own language.
+      storageConfig.whisper.language = chosenAudioLanguage();
       storageConfig.whisper["custom-vocabulary"] = [...state.customVocabulary];
       await invoke("set_config", { config: storageConfig });
       state.config = storageConfig;

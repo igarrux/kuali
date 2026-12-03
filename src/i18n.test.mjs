@@ -4,11 +4,13 @@ import { readFileSync } from "node:fs";
 
 import {
   currentLanguage,
+  currentLocale,
   detectLanguage,
   resolveLanguage,
   setLanguagePreference,
   t,
 } from "./i18n.js";
+import { RUSSIAN_TRANSLATIONS } from "./i18n-ru.js";
 
 test("Spanish and all its regional variants resolve to Spanish", () => {
   for (const locale of ["es", "es-ES", "es-MX", "es-419", "es_CO"]) {
@@ -26,6 +28,50 @@ test("an explicit preference overrides automatic detection", () => {
   assert.equal(resolveLanguage("en", ["es-MX"]), "en");
   assert.equal(resolveLanguage("es", ["en-US"]), "es");
   assert.equal(resolveLanguage("auto", ["es-CO"]), "es");
+});
+
+test("Russian locales resolve to Russian", () => {
+  for (const locale of ["ru", "ru-RU", "ru_UA"]) {
+    assert.equal(detectLanguage([locale]), "ru");
+  }
+  assert.equal(detectLanguage(["uk-UA", "ru-RU"]), "en");
+  assert.equal(resolveLanguage("ru", ["es-MX"]), "ru");
+  assert.equal(resolveLanguage("auto", ["ru-RU"]), "ru");
+});
+
+test("the Russian interface picks the plural form from the count", () => {
+  setLanguagePreference("ru", { notify: false });
+  assert.equal(currentLanguage(), "ru");
+  assert.equal(currentLocale(), "ru");
+  assert.deepEqual(
+    [1, 3, 5, 21].map((count) => t("{count} reuniones", { count })),
+    ["1 встреча", "3 встречи", "5 встреч", "21 встреча"],
+  );
+  assert.equal(t("{count} reunión", { count: 2 }), "2 встречи");
+  assert.equal(t("{n} minutos", { n: 5 }), "5 минут");
+  assert.equal(t("participantes", { count: 5 }), "участников");
+  // Counts formatted for display keep their grammatical number.
+  const thousand = (1000).toLocaleString("ru");
+  assert.equal(t("{count} personas", { count: thousand }), `${thousand} человек`);
+  assert.equal(t("Puerto {port} no disponible", { port: 9099 }), "Порт 9099 недоступен");
+  setLanguagePreference("es", { notify: false });
+});
+
+test("Russian strings keep their placeholders and plural forms", () => {
+  // A missing Russian string falls back to English, so coverage is not enforced.
+  const placeholders = (text) => [...text.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((match) => match[1]).sort();
+  for (const [spanish, russian] of Object.entries(RUSSIAN_TRANSLATIONS)) {
+    const forms = typeof russian === "string" ? [russian] : Object.values(russian);
+    if (typeof russian !== "string") {
+      assert.deepEqual(Object.keys(russian).sort(), ["few", "many", "one", "other"], spanish);
+    }
+    for (const form of forms) assert.deepEqual(placeholders(form), placeholders(spanish), spanish);
+  }
+});
+
+test("the interface language picker offers Russian", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(html, /<option value="ru" data-i18n-skip>🇷🇺 Русский<\/option>/);
 });
 
 test("runtime translations interpolate variables", () => {
@@ -154,13 +200,13 @@ test("browser onboarding prefers the verified store and keeps manual installatio
 
 test("browser guidance distinguishes stable and experimental platform support", () => {
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
-  const supportNotice = "Google Meet tiene soporte estable. Microsoft Teams y Zoom tienen soporte experimental y parcial.";
+  const supportNotice = "Google Meet tiene soporte estable. Microsoft Teams, Zoom y Yandex Telemost tienen soporte experimental y parcial.";
 
   assert.equal((html.match(new RegExp(supportNotice, "g")) ?? []).length, 2);
   setLanguagePreference("en", { notify: false });
   assert.equal(
     t(supportNotice),
-    "Google Meet has stable support. Microsoft Teams and Zoom have experimental, partial support.",
+    "Google Meet has stable support. Microsoft Teams, Zoom, and Yandex Telemost have experimental, partial support.",
   );
   setLanguagePreference("es", { notify: false });
 });
@@ -218,6 +264,34 @@ test("the curated model catalog exposes four clear performance tiers", () => {
   assert.match(app, /return selectableWhisperModels\(\)\.some\(\(model\) => model\.downloaded\)/);
   assert.match(commands, /selectable: model\.is_selectable\(\)/);
   assert.match(commands, /estimated_ram_bytes: model\.estimated_ram_bytes\(\)/);
+  setLanguagePreference("es", { notify: false });
+});
+
+test("a Russian-only model locks the audio language and sets the vocabulary aside", () => {
+  setLanguagePreference("en", { notify: false });
+  assert.equal(t("Solo ruso"), "Russian only");
+  assert.equal(t("Este modelo solo reconoce ruso."), "This model recognizes Russian only.");
+  assert.equal(
+    t("Reconocimiento dedicado al ruso, con puntuación. Fija el idioma del audio en ruso."),
+    "Dedicated Russian recognition with punctuation. Locks the audio language to Russian.",
+  );
+  assert.equal(
+    t("El modelo seleccionado no usa el vocabulario personalizado; se conserva para los modelos de Whisper."),
+    "The selected model does not use the custom vocabulary; it is kept for Whisper models.",
+  );
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  const commands = readFileSync(new URL("../src-tauri/src/commands.rs", import.meta.url), "utf8");
+  assert.match(html, /id="cfg-language-fixed" hidden/);
+  assert.match(html, /id="vocabulary-unsupported" hidden/);
+  assert.match(html, /id="vocabulary-whisper-hint"/);
+  assert.match(app, /language\.disabled = Boolean\(fixedLanguage\)/);
+  assert.match(app, /language\.value = state\.languageBeforeLock/);
+  assert.match(app, /model\?\.supportsVocabulary !== false/);
+  assert.match(app, /storageConfig\.whisper\.language = chosenAudioLanguage\(\)/);
+  assert.equal(t("Cargando el modelo…"), "Loading the model…");
+  assert.match(commands, /fixed_language: model\.fixed_language\(\)/);
+  assert.match(commands, /supports_vocabulary: model\.supports_vocabulary\(\)/);
   setLanguagePreference("es", { notify: false });
 });
 
