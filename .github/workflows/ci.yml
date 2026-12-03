@@ -144,5 +144,8 @@ jobs:
       - name: Install website tooling
         run: npm ci
 
+      - name: Audit website dependencies
+        run: npm audit
+
       - name: Validate pages, SEO, links, and Cloudflare deployment
         run: npm run check:website
