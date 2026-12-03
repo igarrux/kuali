@@ -61,7 +61,7 @@ jobs:
       # Kuali's releases have always carried written notes. An annotated tag
       # is where they come from, so the description lives with the commit it
       # describes instead of being retyped into the web interface afterwards.
-      - name: Open the release with the notes from the tag
+      - name: Prepare a draft release with the notes from the tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -73,10 +73,10 @@ jobs:
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           notes=$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")
           gh release create "$GITHUB_REF_NAME" \
-            --title "Kuali $VERSION" \
+            --draft --title "Kuali $VERSION" \
             --notes "${notes:-Kuali $VERSION.}"
 
-      - name: Build the app and publish the release
+      - name: Build and upload the signed app to the draft
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -87,7 +87,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: Kuali ${{ steps.version.outputs.version }}
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
           # latest.json is the updater endpoint; it has to ship with the build
           # it describes or installed copies check against a stale manifest.
@@ -114,6 +114,23 @@ jobs:
             browser-extension/dist/*.zip \
             browser-extension/dist/*.zip.sha256 \
             --clobber
+
+      # Never expose /releases/latest until its updater manifest and every
+      # artifact it references have been uploaded and checked.
+      - name: Validate the uploaded release artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          directory="$RUNNER_TEMP/release-check"
+          gh release download "$GITHUB_REF_NAME" --dir "$directory" \
+            --pattern 'latest.json' --pattern '*.app.tar.gz*' --pattern '*.dmg*'
+          node tools/verify-release.mjs "$directory" "$VERSION"
+
+      - name: Publish the complete release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
 
   tap:
     name: Homebrew tap
