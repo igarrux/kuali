@@ -589,7 +589,7 @@ const STOPWORDS: &[&str] = &[
 /// Builds the FTS5 query. Every term is reduced to letters and digits and then
 /// quoted, so a question containing `AND`, `*`, or a stray quote is searched for
 /// rather than interpreted as query syntax.
-fn fts_query(question: &str) -> Option<String> {
+pub(crate) fn fts_query(question: &str) -> Option<String> {
     let mut terms: Vec<String> = Vec::new();
     for word in question.split(|character: char| !character.is_alphanumeric()) {
         let term = word.to_lowercase();
