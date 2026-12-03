@@ -118,7 +118,7 @@ impl Asker {
     /// The line handed to the model, or nothing when Kuali does not know who is
     /// asking. Saying nothing is deliberate: a guessed identity produces
     /// confident answers about the wrong person.
-    fn describe(&self) -> Option<String> {
+    pub(crate) fn describe(&self) -> Option<String> {
         if !self.is_known() {
             return None;
         }

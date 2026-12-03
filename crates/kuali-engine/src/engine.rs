@@ -1779,10 +1779,7 @@ impl Engine {
             .iter()
             .find(|meeting| meeting.id == meeting_id)
             .ok_or_else(|| kuali_store::StoreError::NotFound(meeting_id.to_string()))?;
-        let web_platform = matches!(
-            anchor.guild_name.as_str(),
-            "Google Meet" | "Microsoft Teams" | "Zoom" | "Reunión web"
-        );
+        let web_platform = kuali_meet::ingest::is_web_meeting_platform(&anchor.guild_name);
         let ids: Vec<String> = meetings
             .iter()
             .filter(|meeting| {
@@ -2520,211 +2517,109 @@ async fn ask_memory(
         return Err(EngineError::QuestionModelMissing);
     }
 
-    // Own a bounded working copy across the blocking retrieval and provider
-    // await. The memory crate separately bounds every text field before it can
-    // enter a prompt.
-    let history = history[history.len().saturating_sub(MAX_ASK_HISTORY_TURNS)..].to_vec();
-    let retrieval_query = conversation_retrieval_query(question, &history, &asker);
-    let context_meeting_ids = conversation_meeting_ids(&history);
-
-    let passages = {
-        let inner = Arc::clone(inner);
-        // SQLite is blocking, and the lock has to be released before the
-        // provider is called: one person's question must not hold the index
-        // while a model thinks.
-        tokio::task::spawn_blocking(move || -> Result<_, EngineError> {
-            let mut embedder = kuali_memory::embed::Embedder::load(&models_dir)?;
-            if inner.memory_maintenance.load(Ordering::Acquire) > 0 {
-                return Err(EngineError::QuestionIndexUpdating);
-            }
-            let guard = inner.memory.lock();
-            match guard.as_ref() {
-                Some(memory) => {
-                    let generation = inner.memory_generation.load(Ordering::Acquire);
-                    // Check again under the same lock used for retrieval: a
-                    // meeting may have finished while the model was loading.
-                    ensure_question_index_ready(&inner, Some(memory))?;
-                    let passages = memory.evidence_with_conversation(
-                        &audience,
-                        &retrieval_query,
-                        &context_meeting_ids,
-                        Some(&mut embedder),
-                    )?;
-                    ensure_memory_read_generation(&inner, generation)?;
-                    Ok(Some((passages, generation)))
-                }
-                None => Ok(None),
-            }
-        })
-        .await
-        .map_err(|error| EngineError::ModelStorage(error.to_string()))??
-    };
-
-    let Some((passages, generation)) = passages else {
-        return Err(EngineError::MemoryUnavailable);
-    };
-    ensure_memory_read_generation(inner, generation)?;
-    if passages.is_empty() {
-        // Nothing this person can reach mentions it. That is an answer, and it
-        // costs no provider call to give.
-        return Ok(kuali_memory::Answer::NothingFound);
-    }
-
+    let generation = inner.memory_generation.load(Ordering::Acquire);
     let provider = kuali_llm::select_provider(&config.llm).await?;
-    let answer = kuali_memory::answer_with_history(
-        provider.as_ref(),
+    let mut session = kuali_memory::research_session::ResearchSession::new(
         question,
-        &passages,
-        &config.llm.output_language,
         &asker,
-        &history,
-    )
-    .await?;
-    ensure_memory_read_generation(inner, generation)?;
-    Ok(answer)
-}
-
-const MAX_ASK_HISTORY_TURNS: usize = 6;
-const MAX_ASK_CONTEXT_MEETINGS: usize = 3;
-
-fn conversation_retrieval_query(
-    question: &str,
-    history: &[kuali_memory::ConversationTurn],
-    asker: &kuali_memory::Asker,
-) -> String {
-    let carries_self_context = question_refers_to_prior_context(question)
-        && history
-            .last()
-            .is_some_and(|turn| question_refers_to_asker(&turn.question));
-    if (!question_refers_to_asker(question) && !carries_self_context) || asker.names.is_empty() {
-        return kuali_memory::conversation_query(question, history);
-    }
-
-    let names = asker
-        .names
-        .iter()
-        .take(4)
-        .filter_map(|name| {
-            let name: String = name.trim().chars().take(80).collect();
-            (!name.is_empty()).then_some(name)
-        })
-        .collect::<Vec<_>>();
-    if names.is_empty() {
-        return kuali_memory::conversation_query(question, history);
-    }
-
-    // Put identity before the conversation expansion. FTS deliberately keeps a
-    // small number of terms and embedding models have a token limit; appending
-    // names after several long prior answers could silently truncate the one
-    // term that distinguishes the asker's task from everyone else's.
-    let expanded = format!(
-        "The person asking appears in meeting tasks as: {}\nCurrent question: {question}",
-        names.join(", ")
+        history,
+        &config.llm.output_language,
     );
-    kuali_memory::conversation_query(&expanded, history)
-}
-
-/// Whether a short question points back to the preceding turn instead of
-/// restating its subject. Identity from a prior self-task question must survive
-/// “¿y en esa reunión?”, but it should not leak into an unrelated new topic.
-fn question_refers_to_prior_context(question: &str) -> bool {
-    question
-        .split(|character: char| !character.is_alphanumeric())
-        .map(normalized_question_word)
-        .any(|word| {
-            matches!(
-                word.as_str(),
-                "ese"
-                    | "esa"
-                    | "eso"
-                    | "este"
-                    | "esta"
-                    | "esto"
-                    | "aquel"
-                    | "aquella"
-                    | "ahi"
-                    | "alli"
-                    | "dicho"
-                    | "dicha"
-                    | "mencionado"
-                    | "mencionada"
-                    | "mencionaste"
-                    | "mismo"
-                    | "misma"
-                    | "anterior"
-                    | "that"
-                    | "there"
-                    | "same"
-                    | "it"
-                    | "mentioned"
-                    | "previous"
-            )
-        })
-}
-
-fn normalized_question_word(word: &str) -> String {
-    word.to_lowercase()
-        .chars()
-        .map(|character| match character {
-            'á' | 'à' | 'ä' | 'â' => 'a',
-            'é' | 'è' | 'ë' | 'ê' => 'e',
-            'í' | 'ì' | 'ï' | 'î' => 'i',
-            'ó' | 'ò' | 'ö' | 'ô' => 'o',
-            'ú' | 'ù' | 'ü' | 'û' => 'u',
-            other => other,
-        })
-        .collect()
-}
-
-fn question_refers_to_asker(question: &str) -> bool {
-    question
-        .split(|character: char| !character.is_alphanumeric())
-        .map(normalized_question_word)
-        .any(|word| {
-            matches!(
-                word.as_str(),
-                "yo" | "me"
-                    | "mi"
-                    | "mis"
-                    | "mio"
-                    | "mia"
-                    | "mios"
-                    | "mias"
-                    | "i"
-                    | "my"
-                    | "mine"
-                    | "tengo"
-                    | "debo"
-                    | "quede"
-                    | "hice"
-                    | "dije"
-                    | "prometi"
-                    | "acorde"
-            )
-        })
-}
-
-/// Most-recent citations win, while duplicates and malformed IDs are ignored.
-/// The IDs are only retrieval hints; `evidence_with_conversation` still applies
-/// the audience's visibility query before reading their passages.
-fn conversation_meeting_ids(history: &[kuali_memory::ConversationTurn]) -> Vec<String> {
-    let mut meeting_ids = Vec::new();
-    for turn in history.iter().rev() {
-        for meeting_id in &turn.meeting_ids {
-            let meeting_id = meeting_id.trim();
-            if meeting_id.is_empty()
-                || meeting_id.chars().count() > 160
-                || meeting_ids.iter().any(|known| known == meeting_id)
-            {
-                continue;
+    let started = std::time::Instant::now();
+    // This cache lives for one question and one index generation only.
+    let mut cache = std::collections::HashMap::new();
+    loop {
+        ensure_memory_read_generation(inner, generation)?;
+        {
+            let guard = inner.memory.lock();
+            ensure_question_index_ready(inner, guard.as_ref())?;
+        }
+        let request = session.request()?;
+        tracing::debug!(
+            operations = session.operations(),
+            model_calls = session.model_calls(),
+            context_chars = request.prompt.chars().count(),
+            evidence_chars = session.evidence_chars(),
+            "meeting research request"
+        );
+        let raw = provider.complete(&request).await?;
+        ensure_memory_read_generation(inner, generation)?;
+        let step = match session.accept(&raw) {
+            Ok(step) => step,
+            Err(error) if session.repair(&error.to_string()) => continue,
+            Err(error) => return Err(error.into()),
+        };
+        match step {
+            kuali_memory::research_session::ResearchStep::Done(answer) => {
+                ensure_memory_read_generation(inner, generation)?;
+                tracing::info!(
+                    operations = session.operations(),
+                    model_calls = session.model_calls(),
+                    elapsed_ms = started.elapsed().as_millis(),
+                    termination = session.termination_reason(),
+                    "meeting research finished"
+                );
+                return Ok(answer);
             }
-            meeting_ids.push(meeting_id.to_string());
-            if meeting_ids.len() == MAX_ASK_CONTEXT_MEETINGS {
-                return meeting_ids;
+            kuali_memory::research_session::ResearchStep::Tool(tool) => {
+                let key =
+                    serde_json::to_string(&tool).expect("typed research tool is serializable");
+                if let Some(result) = cache.get(&key) {
+                    session.record(&tool, result);
+                    continue;
+                }
+                let result = {
+                    let inner = Arc::clone(inner);
+                    let audience = audience.clone();
+                    let tool = tool.clone();
+                    let models_dir = models_dir.clone();
+                    tokio::task::spawn_blocking(move || -> Result<_, EngineError> {
+                        // Only semantic searches load the model. Catalog and
+                        // window reads never need embeddings.
+                        let vector = match &tool {
+                            kuali_memory::research::ResearchTool::Search { query, .. } => {
+                                if query.chars().count() > 900 {
+                                    return Err(kuali_memory::MemoryError::InvalidResearch(
+                                        "query exceeds 900 characters".into(),
+                                    )
+                                    .into());
+                                }
+                                Some(
+                                    kuali_memory::embed::Embedder::load(&models_dir)?
+                                        .embed_query(query)?,
+                                )
+                            }
+                            _ => None,
+                        };
+                        let guard = inner.memory.lock();
+                        ensure_question_index_ready(&inner, guard.as_ref())?;
+                        ensure_memory_read_generation(&inner, generation)?;
+                        let result = guard
+                            .as_ref()
+                            .ok_or(EngineError::MemoryUnavailable)?
+                            .research(&audience, &tool, vector.as_deref())?;
+                        ensure_memory_read_generation(&inner, generation)?;
+                        Ok(result)
+                    })
+                    .await
+                    .map_err(|e| EngineError::ModelStorage(e.to_string()))?
+                };
+                match result {
+                    Ok(result) => {
+                        ensure_memory_read_generation(inner, generation)?;
+                        session.record(&tool, &result);
+                        cache.insert(key, result);
+                    }
+                    Err(EngineError::Memory(ref error))
+                        if matches!(
+                            error.as_ref(),
+                            kuali_memory::MemoryError::InvalidResearch(_)
+                        ) && session.repair(&error.to_string()) => {}
+                    Err(error) => return Err(error),
+                }
             }
         }
     }
-    meeting_ids
 }
 
 fn ensure_question_index_ready(
@@ -4206,10 +4101,8 @@ fn prepare_discord_summary_delivery(meeting: &mut Meeting, text_channel_id: u64)
 
     let channel_id = if text_channel_id != 0 {
         Some(text_channel_id)
-    } else if !matches!(
-        meeting.meta.guild_name.as_str(),
-        "Google Meet" | "Microsoft Teams" | "Zoom" | "Reunión web"
-    ) && meeting.meta.guild_id != 0
+    } else if !kuali_meet::ingest::is_web_meeting_platform(&meeting.meta.guild_name)
+        && meeting.meta.guild_id != 0
         && meeting.meta.channel_id != 0
     {
         // Meetings saved before delivery references existed still use their
@@ -4843,6 +4736,28 @@ mod tests {
     }
 
     #[test]
+    fn research_results_and_cache_are_rejected_after_a_concurrent_edit() {
+        let (engine, _events) = Engine::new(KualiConfig::default());
+        engine
+            .inner
+            .memory_consistent
+            .store(true, Ordering::Release);
+        let generation = engine.inner.memory_generation.load(Ordering::Acquire);
+        assert!(ensure_memory_read_generation(&engine.inner, generation).is_ok());
+        let ticket = mark_memory_dirty(&engine.inner, "research-concurrent-edit");
+        assert!(matches!(
+            ensure_memory_read_generation(&engine.inner, generation),
+            Err(EngineError::QuestionIndexOutOfSync)
+        ));
+        clear_memory_dirty(&engine.inner, "research-concurrent-edit", ticket);
+        // Finishing the update does not revive evidence from the old generation.
+        assert!(matches!(
+            ensure_memory_read_generation(&engine.inner, generation),
+            Err(EngineError::QuestionIndexOutOfSync)
+        ));
+    }
+
+    #[test]
     fn an_older_index_attempt_cannot_clear_a_newer_dirty_ticket() {
         let (engine, _events) = Engine::new(KualiConfig::default());
         let meeting_id = "generation-guard";
@@ -5294,123 +5209,6 @@ mod tests {
         .unwrap_err();
 
         assert!(matches!(error, EngineError::QuestionIndexPending(1)));
-    }
-
-    #[test]
-    fn conversation_anchors_prefer_recent_unique_meetings() {
-        let history = vec![
-            kuali_memory::ConversationTurn {
-                question: "primera".into(),
-                answer: "respuesta".into(),
-                meeting_ids: vec!["old".into(), "shared".into()],
-            },
-            kuali_memory::ConversationTurn {
-                question: "segunda".into(),
-                answer: "respuesta".into(),
-                meeting_ids: vec!["recent".into(), "shared".into()],
-            },
-            kuali_memory::ConversationTurn {
-                question: "tercera".into(),
-                answer: "respuesta".into(),
-                meeting_ids: vec!["  newest  ".into(), " ".into(), "x".repeat(161)],
-            },
-        ];
-
-        assert_eq!(
-            conversation_meeting_ids(&history),
-            vec!["newest", "recent", "shared"]
-        );
-    }
-
-    #[test]
-    fn self_referential_follow_ups_add_the_askers_meeting_names_to_retrieval() {
-        let asker = kuali_memory::Asker::named(vec!["Garrux".into(), "gar".into()], false);
-        let history = [kuali_memory::ConversationTurn {
-            question: "¿de qué iba la última reunión?".into(),
-            answer: format!(
-                "Fue Caché, 2FA y rutas de Vivetix. {}",
-                "contexto anterior muy largo ".repeat(80)
-            ),
-            meeting_ids: vec!["meeting-19".into()],
-        }];
-
-        let self_query =
-            conversation_retrieval_query("¿Cuál fue la última tarea que tengo?", &history, &asker);
-        assert!(self_query.contains("Caché, 2FA y rutas de Vivetix"));
-        assert!(self_query.contains("Garrux, gar"));
-        assert!(
-            self_query.find("Garrux").unwrap() < 160,
-            "identity must survive lexical and embedding truncation"
-        );
-
-        let project_query =
-            conversation_retrieval_query("¿Qué decidimos sobre Vivetix?", &history, &asker);
-        assert!(!project_query.contains("person asking appears"));
-    }
-
-    #[test]
-    fn an_anaphoric_follow_up_keeps_the_askers_fourth_task_in_evidence() {
-        let asker = kuali_memory::Asker::named(vec!["Garrux".into()], false);
-        let history = [kuali_memory::ConversationTurn {
-            question: "¿Tengo tareas asignadas a mí en esa reunión?".into(),
-            answer: "Sí, revisamos las tareas de Caché, 2FA y rutas de Vivetix.".into(),
-            meeting_ids: vec!["meeting-19".into()],
-        }];
-        let retrieval_query = conversation_retrieval_query("¿y en esa reunión?", &history, &asker);
-        assert!(
-            retrieval_query.contains("Garrux"),
-            "an anaphoric follow-up must inherit the prior self reference"
-        );
-        let screenshot_query = conversation_retrieval_query(
-            "¿y en la reunión que mencionaste recientemente del 19 de agosto?",
-            &history,
-            &asker,
-        );
-        assert!(screenshot_query.contains("Garrux"));
-
-        let mut meeting = active_meeting("meeting-19", 0).meeting;
-        meeting.summary = Some(MeetingSummary {
-            title: "Caché, 2FA y rutas de Vivetix".into(),
-            action_items: [
-                ("Pedro", "revisar los estilos"),
-                ("Ana", "actualizar la documentación"),
-                ("Omar", "preparar el despliegue"),
-                (
-                    "Garrux",
-                    "conectar /{slug}/verify con Laravel sin depender del slug",
-                ),
-            ]
-            .into_iter()
-            .enumerate()
-            .map(|(index, (assignee, text))| kuali_core::ActionItem {
-                id: format!("task-{index}"),
-                text: text.into(),
-                assignee: Some(assignee.into()),
-                due: None,
-                source_ms: None,
-                done: false,
-            })
-            .collect(),
-            ..Default::default()
-        });
-        let mut memory = kuali_memory::Memory::in_memory().unwrap();
-        memory.index(&meeting).unwrap();
-
-        let passages = memory
-            .evidence_with_conversation(
-                &kuali_memory::Audience::Everything,
-                &retrieval_query,
-                &["meeting-19".into()],
-                None,
-            )
-            .unwrap();
-
-        assert!(passages.iter().any(|passage| {
-            passage.meeting_id == "meeting-19"
-                && passage.kind == kuali_memory::ChunkKind::Task
-                && passage.text.contains("Garrux")
-                && passage.text.contains("Laravel")
-        }));
     }
 
     #[test]

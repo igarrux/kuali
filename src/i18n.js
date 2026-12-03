@@ -466,6 +466,8 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Meet, Teams y Zoom": "Meet, Teams, and Zoom",
   "Google Meet tiene soporte estable. Microsoft Teams y Zoom tienen soporte experimental y parcial.":
     "Google Meet has stable support. Microsoft Teams and Zoom have experimental, partial support.",
+  "Google Meet tiene soporte estable. Microsoft Teams, Zoom y Yandex Telemost tienen soporte experimental y parcial.":
+    "Google Meet has stable support. Microsoft Teams, Zoom, and Yandex Telemost have experimental, partial support.",
   "Instalación manual": "Manual installation",
   "Úsala solamente si la tienda no está disponible. Abre el administrador del navegador, activa":
     "Use this only when the store is unavailable. Open the browser's extension manager, enable",
