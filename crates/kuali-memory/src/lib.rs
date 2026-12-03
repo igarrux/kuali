@@ -18,10 +18,9 @@
 //!
 //! Restricting results after searching everything is the wrong shape: the
 //! filtering step becomes optional, and forgetting it once leaks a meeting.
-//! Here the only way to reach a passage is [`Memory::retrieve`], which takes an
-//! [`Audience`] and folds it into the SQL as a `visible` CTE that every other
-//! clause selects from. A query that skips the check does not compile, because
-//! there is no query without an audience.
+//! Both [`Memory::retrieve`] and the research tools require an [`Audience`]
+//! and apply its visible-meeting scope inside SQL, before ranking or reading.
+//! Model-supplied IDs and filters never replace that scope.
 //!
 //! The LLM is never asked to respect a boundary. It only ever receives passages
 //! that survived the SQL scope.
@@ -30,6 +29,8 @@ mod ask;
 mod chunk;
 pub mod embed;
 mod index;
+pub mod research;
+pub mod research_session;
 mod retrieve;
 
 pub use ask::{
@@ -46,6 +47,8 @@ use rusqlite::Connection;
 
 #[derive(Debug, thiserror::Error)]
 pub enum MemoryError {
+    #[error("invalid research operation: {0}")]
+    InvalidResearch(String),
     #[error("meeting memory is unavailable: {0}")]
     Database(#[from] rusqlite::Error),
     #[error("failed to read the meeting library: {0}")]
