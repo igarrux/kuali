@@ -18,14 +18,14 @@ tracing.workspace = true
 
 # `bundled` compiles SQLite from source so the index behaves identically on
 # macOS and Windows instead of inheriting whatever the system ships.
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 # Share Sherpa's static ONNX Runtime with diarization. Downloading ort's own
-# static archive would link two runtimes and collide on Linux. Sherpa 1.13.7
-# bundles runtime 1.27.1+ on the CI/release targets, compatible with API 27.
+# static archive would link two runtimes and collide on Linux. The bundled
+# runtime must support API 27; embed.rs verifies this during initialization.
 ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "ndarray", "tracing", "api-27", "alternative-backend"] }
 ort-sys = { version = "=2.0.0-rc.13", default-features = false, features = ["disable-linking"] }
-sherpa-onnx-sys = "=1.13.7"
+sherpa-onnx-sys = "=2.0.3"
 ndarray = "0.17"
 tokenizers = { version = "0.23", default-features = false, features = ["onig"] }
 
