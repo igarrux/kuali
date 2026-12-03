@@ -52,6 +52,11 @@ test-rust:
 test-ui:
     node --test src/*.test.mjs
 
+# Verify release manifests and installer integrity before publication.
+[group('tests')]
+test-release:
+    node --test tools/release-artifacts.test.mjs
+
 # Validate the website, SEO metadata, links, and deployment files.
 [group('tests')]
 test-website:
@@ -67,6 +72,7 @@ test-extension:
 test:
     just test-rust
     just test-ui
+    just test-release
     just test-website
     just test-extension
 
