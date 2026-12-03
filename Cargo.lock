@@ -3176,6 +3176,7 @@ dependencies = [
 name = "kuali-memory"
 version = "0.1.17"
 dependencies = [
+ "async-trait",
  "chrono",
  "kuali-core",
  "kuali-llm",
