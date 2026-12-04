@@ -21,6 +21,7 @@
 .env.*
 !.env.example
 config.toml
+!/.cargo/config.toml
 *.log
 
 # Editor and operating-system files

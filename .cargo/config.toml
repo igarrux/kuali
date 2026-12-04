@@ -1,0 +1,4 @@
+# Sherpa ships Windows static libraries built with /MT. Use the same CRT in
+# Rust and C/C++ dependencies so installers do not depend on a VC runtime DLL.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

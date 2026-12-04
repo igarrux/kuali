@@ -1,0 +1,66 @@
+name: Windows
+
+on:
+  push:
+    branches: [main, sandbox, feat/windows-build]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows x64 tests and installer
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CMAKE_GENERATOR: Ninja
+      # Keep the C/C++ CRT consistent with Sherpa's static MT archive.
+      CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.89
+          targets: x86_64-pc-windows-msvc
+          components: clippy, rustfmt
+      - name: Configure MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Lint Windows code
+        run: cargo clippy --workspace --all-targets --locked --target x86_64-pc-windows-msvc -- -D warnings
+      - name: Test Windows workspace
+        run: cargo test --workspace --locked --target x86_64-pc-windows-msvc
+      - name: Build installer without publishing
+        uses: tauri-apps/tauri-action@v0
+        with:
+          args: --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.ci.conf.json
+      - name: Checksum installer
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe)
+          if ($installers.Count -ne 1) { throw "Expected exactly one NSIS installer" }
+          $installer = $installers[0]
+          $digest = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $($installer.Name)" | Set-Content "$($installer.FullName).sha256" -Encoding ascii
+      - name: Save Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: kuali-windows-x64
+          path: |
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
