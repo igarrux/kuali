@@ -47,6 +47,28 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         with:
           args: --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.ci.conf.json
+      - name: Install and smoke-test the packaged app
+        shell: pwsh
+        run: |
+          $installer = @(Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe)
+          if ($installer.Count -ne 1) { throw "Expected exactly one installer" }
+          $installDir = Join-Path $env:RUNNER_TEMP 'kuali-installed'
+          $setup = Start-Process $installer[0].FullName -ArgumentList "/S /D=$installDir" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installer failed: $($setup.ExitCode)" }
+          $exe = Join-Path $installDir 'kuali.exe'
+          if (!(Test-Path $exe)) { throw "Installed executable is missing" }
+          if (!(Test-Path (Join-Path $installDir 'browser-extension/manifest.json'))) {
+            throw "Bundled browser extension is missing"
+          }
+          $app = Start-Process $exe -PassThru
+          try {
+            node tools/check-desktop-health.mjs
+            if ($LASTEXITCODE -ne 0) { throw "Packaged app did not become ready" }
+            $app.Refresh()
+            if ($app.HasExited) { throw "Packaged app exited unexpectedly" }
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
       - name: Checksum installer
         shell: pwsh
         run: |
