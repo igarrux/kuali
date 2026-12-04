@@ -43,7 +43,8 @@ jobs:
           arch: x64
       - uses: Swatinem/rust-cache@v2
         with:
-          save-if: ${{ always() }}
+          cache-on-failure: true
+          env-vars: GGML_NATIVE GGML_AVX2
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Lint Windows code
