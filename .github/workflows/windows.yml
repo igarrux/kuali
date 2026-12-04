@@ -20,8 +20,13 @@ jobs:
     timeout-minutes: 90
     env:
       CMAKE_GENERATOR: Ninja
+      # Target a documented CPU baseline, not the build runner's instruction set.
+      GGML_NATIVE: "OFF"
+      GGML_AVX2: "ON"
       # Keep the C/C++ CRT consistent with Sherpa's static MT archive.
       CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
+      # whisper.cpp declares CMake 3.5: opt into the policy that honors the CRT setting.
+      CMAKE_POLICY_DEFAULT_CMP0091: NEW
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -37,6 +42,8 @@ jobs:
         with:
           arch: x64
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ always() }}
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Lint Windows code

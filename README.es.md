@@ -122,6 +122,9 @@ xattr -dr com.apple.quarantine /Applications/Kuali.app
 Para compilar desde el código fuente, instala Rust 1.89+, CMake y un toolchain
 de C/C++. Node.js 22+ solo hace falta para desarrollar y probar la extensión.
 
+
+Versión preliminar para Windows x64: [instalación, límites y compilación](docs/windows.md).
+
 ```sh
 git clone https://github.com/igarrux/kuali.git
 cd kuali
