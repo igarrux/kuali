@@ -7,9 +7,15 @@
     "deploy:website": "npm run test:website && wrangler deploy"
   },
   "devDependencies": {
-    "wrangler": "^4.121.0"
+    "wrangler": "^4.170.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.1"
+    },
+    "sharp": "^0.35.6"
   }
 }

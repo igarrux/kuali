@@ -381,6 +381,13 @@ fn read_date(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<DateTime
 fn read_evidence(row: &rusqlite::Row<'_>) -> rusqlite::Result<Evidence> {
     read_evidence_at(row, 0)
 }
+fn read_timestamp(row: &rusqlite::Row<'_>, index: usize) -> rusqlite::Result<Option<u64>> {
+    row.get::<_, Option<i64>>(index)?
+        .map(|value| {
+            u64::try_from(value).map_err(|_| rusqlite::Error::IntegralValueOutOfRange(index, value))
+        })
+        .transpose()
+}
 fn read_evidence_at(row: &rusqlite::Row<'_>, i: usize) -> rusqlite::Result<Evidence> {
     Ok(Evidence {
         id: format!("chunk:{}", row.get::<_, i64>(i)?),
@@ -389,8 +396,8 @@ fn read_evidence_at(row: &rusqlite::Row<'_>, i: usize) -> rusqlite::Result<Evide
         channel: bounded(&row.get::<_, String>(i + 3)?, 100),
         started_at: read_date(row, i + 4)?,
         kind: row.get(i + 5)?,
-        start_ms: row.get(i + 6)?,
-        end_ms: row.get(i + 7)?,
+        start_ms: read_timestamp(row, i + 6)?,
+        end_ms: read_timestamp(row, i + 7)?,
         speakers: bounded(&row.get::<_, String>(i + 8)?, 160),
         text: row.get(i + 9)?,
         truncated: false,
@@ -402,6 +409,26 @@ fn read_evidence_at(row: &rusqlite::Row<'_>, i: usize) -> rusqlite::Result<Evide
 pub(crate) mod tests {
     use super::*;
     use rusqlite::params;
+
+    #[test]
+    fn evidence_timestamps_preserve_null_and_reject_negative_values() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        let sql = "SELECT 1,'meeting','Title','Channel','2026-12-01T12:00:00Z',\
+                   'transcript',?1,?2,'Ana','text'";
+        for (start, end) in [(None, None), (Some(0_i64), Some(i64::MAX))] {
+            let evidence = conn
+                .query_row(sql, params![start, end], read_evidence)
+                .unwrap();
+            assert_eq!(evidence.start_ms, start.map(|value| value as u64));
+            assert_eq!(evidence.end_ms, end.map(|value| value as u64));
+        }
+        for (start, end, column) in [(-1, 1000, 6), (0, -1, 7)] {
+            assert!(matches!(
+                conn.query_row(sql, params![start, end], read_evidence),
+                Err(rusqlite::Error::IntegralValueOutOfRange(index, -1)) if index == column
+            ));
+        }
+    }
 
     pub(crate) fn meeting(memory: &Memory, id: &str, date: &str, guild: &str, attendee: &str) {
         memory.conn.execute("INSERT INTO meeting(id,guild_id,guild_name,channel_id,channel_name,title,started_at,folder,discord_attributable,content_hash) VALUES (?1,?2,'Work','10','Planning',?1,?3,'Project A',1,'test')",params![id,guild,date]).unwrap();

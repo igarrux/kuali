@@ -42,9 +42,9 @@ test fixtures.
 
 The current packaged target is macOS on Apple Silicon. Install:
 
-- Rust 1.89 or newer;
+- Rust 1.94 or newer;
 - CMake and a C/C++ toolchain for whisper.cpp;
-- Node.js 22 or newer for browser-extension and website tests;
+- Node.js 22.12 or newer for browser-extension and website tests;
 - [`just`](https://just.systems/) for versioned project commands; and
 - [`fzf`](https://junegunn.github.io/fzf/) for the optional interactive command
   picker.

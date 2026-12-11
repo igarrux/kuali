@@ -112,8 +112,8 @@ brew install --cask igarrux/kuali/kuali
 xattr -dr com.apple.quarantine /Applications/Kuali.app
 ```
 
-To build from source, install Rust 1.89+, CMake, and a C/C++ toolchain. Node.js
-22+ is needed only for extension development and tests.
+To build from source, install Rust 1.94+, CMake, and a C/C++ toolchain. Node.js
+22.12+ is needed only for extension development and tests.
 
 ```sh
 git clone https://github.com/igarrux/kuali.git
