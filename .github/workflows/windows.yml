@@ -19,6 +19,8 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 90
     env:
+      # Keep nested CMake compiler probes for vulkan-shaders-gen below MAX_PATH.
+      CARGO_TARGET_DIR: D:/t
       CMAKE_GENERATOR: Ninja
       # Target a documented CPU baseline, not the build runner's instruction set.
       GGML_NATIVE: "OFF"
@@ -63,7 +65,7 @@ jobs:
       - name: Install and smoke-test the packaged app
         shell: pwsh
         run: |
-          $installer = @(Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe)
+          $installer = @(Get-ChildItem "$env:CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe")
           if ($installer.Count -ne 1) { throw "Expected exactly one installer" }
           $installDir = Join-Path $env:RUNNER_TEMP 'kuali-installed'
           $setup = Start-Process $installer[0].FullName -ArgumentList "/S /D=$installDir" -Wait -PassThru
@@ -94,7 +96,7 @@ jobs:
       - name: Checksum installer
         shell: pwsh
         run: |
-          $installers = @(Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe)
+          $installers = @(Get-ChildItem "$env:CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe")
           if ($installers.Count -ne 1) { throw "Expected exactly one NSIS installer" }
           $installer = $installers[0]
           $digest = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -104,7 +106,7 @@ jobs:
         with:
           name: kuali-windows-x64
           path: |
-            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
-            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sha256
+            ${{ env.CARGO_TARGET_DIR }}/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+            ${{ env.CARGO_TARGET_DIR }}/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sha256
           if-no-files-found: error
           retention-days: 30

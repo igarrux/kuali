@@ -63,6 +63,8 @@ Stage the redistributable loader and license before building:
 
 ```powershell
 ./tools/setup-vulkan.ps1
+# MSVC needs a short path for the nested Vulkan shader generator build.
+$env:CARGO_TARGET_DIR = 'C:/kt'
 $env:CMAKE_GENERATOR = 'Ninja'
 $env:GGML_NATIVE = 'OFF'
 $env:GGML_AVX2 = 'ON'
