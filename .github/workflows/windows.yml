@@ -2,7 +2,7 @@ name: Windows
 
 on:
   push:
-    branches: [main, sandbox, feat/windows-build]
+    branches: [main, sandbox, feat/windows-build, feat/windows-vulkan]
   pull_request:
   workflow_dispatch:
 
@@ -41,10 +41,13 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+      - name: Install Vulkan SDK and stage the x64 loader
+        shell: pwsh
+        run: ./tools/setup-vulkan.ps1 -InstallSdk
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
-          env-vars: GGML_NATIVE GGML_AVX2
+          env-vars: GGML_NATIVE GGML_AVX2 VULKAN_SDK
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Test installer health probe
@@ -69,6 +72,15 @@ jobs:
           if (!(Test-Path $exe)) { throw "Installed executable is missing" }
           if (!(Test-Path (Join-Path $installDir 'browser-extension/manifest.json'))) {
             throw "Bundled browser extension is missing"
+          }
+          foreach ($file in 'vulkan-1.dll', 'VulkanRT-License.txt') {
+            $installed = Join-Path $installDir $file
+            if ((Get-FileHash $installed).Hash -ne (Get-FileHash "target/vulkan/$file").Hash) {
+              throw "Incorrect packaged $file"
+            }
+          }
+          if (!(dumpbin /dependents $exe | Select-String 'vulkan-1.dll' -SimpleMatch)) {
+            throw "Whisper was built without the Vulkan loader"
           }
           $app = Start-Process $exe -PassThru
           try {

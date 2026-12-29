@@ -26,3 +26,7 @@ cc = "1"
 # without saturating the CPU.
 [target.'cfg(target_os = "macos")'.dependencies]
 whisper-rs = { workspace = true, features = ["metal"] }
+
+# Support Intel, AMD and NVIDIA through the same Windows installer.
+[target.'cfg(target_os = "windows")'.dependencies]
+whisper-rs = { workspace = true, features = ["vulkan"] }

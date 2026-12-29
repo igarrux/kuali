@@ -525,7 +525,7 @@ pub struct WhisperConfig {
     pub custom_vocabulary: Vec<String>,
     /// Translate into English instead of transcribing in the source language.
     pub translate: bool,
-    /// Metal acceleration on macOS. Disable only for troubleshooting.
+    /// GPU acceleration via Metal on macOS or Vulkan on Windows. Disable only for troubleshooting.
     pub gpu: bool,
     /// CPU threads for whisper.cpp. Zero selects half the available cores.
     pub threads: u16,
@@ -761,6 +761,15 @@ mod option_u64_string {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whisper_gpu_defaults_on_and_respects_explicit_opt_out() {
+        let legacy: WhisperConfig = serde_json::from_str("{}").unwrap();
+        let cpu: WhisperConfig = serde_json::from_str(r#"{"gpu":false}"#).unwrap();
+        assert!(KualiConfig::default().whisper.gpu);
+        assert!(legacy.gpu);
+        assert!(!cpu.gpu);
+    }
 
     #[test]
     fn default_config_reports_what_is_missing() {

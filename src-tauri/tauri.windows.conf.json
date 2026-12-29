@@ -1,6 +1,10 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "bundle": {
+    "resources": {
+      "../target/vulkan/vulkan-1.dll": "vulkan-1.dll",
+      "../target/vulkan/VulkanRT-License.txt": "VulkanRT-License.txt"
+    },
     "targets": ["nsis"],
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper" },

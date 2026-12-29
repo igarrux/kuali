@@ -12,8 +12,11 @@ Instala también la extensión Kuali desde Chrome Web Store. La misma extensión
 sirve en macOS y Windows: con la app abierta, inicia una reunión compatible y
 pulsa grabar explícitamente. La conexión con la app usa solo el equipo local.
 
-- Whisper y GigaAM funcionan en CPU en esta compilación. Metal es exclusivo de
-  macOS; no se incluye aceleración CUDA en este primer paquete.
+- Whisper usa la GPU por defecto con Vulkan en equipos compatibles con
+  controladores NVIDIA, AMD o Intel. El instalador incluye el cargador de Vulkan.
+  Si no hay GPU compatible o falla la carga del modelo en GPU, usa la CPU.
+  Para forzar la CPU, establece `gpu` en `false` en la sección `whisper` de la
+  configuración. GigaAM sigue en CPU.
 - Los datos y ajustes usan las carpetas de aplicación de tu usuario. Puedes
   abrirlas desde Kuali; los modelos se guardan por defecto en `%USERPROFILE%\.kuali`
   y su ubicación se puede cambiar desde los ajustes.
@@ -34,7 +37,12 @@ WebView2 is downloaded if missing. Voice models are downloaded separately.
 Install the same Kuali Chrome Web Store extension used on macOS, keep the app
 open and explicitly start recording in a supported meeting.
 
-Whisper and GigaAM use the CPU in this build; CUDA is not enabled. App data and
+Whisper defaults to Vulkan on supported NVIDIA, AMD or Intel drivers. The
+installer includes the Vulkan loader. Whisper falls back to CPU if there is
+no supported device or GPU model loading fails. Set `whisper.gpu` to `false`
+to force CPU. GigaAM still runs on CPU.
+
+App data and
 settings live in the user's application directories. Models default to
 `%USERPROFILE%\.kuali` and can be moved from settings. LLM API providers (including
 local compatible servers) are supported. CLI providers remain blocked because
@@ -49,9 +57,12 @@ preview manually when available.
 
 Install Visual Studio 2022 C++ Build Tools and the Windows SDK, Rust 1.89+ with
 `x86_64-pc-windows-msvc`, LLVM/libclang, CMake, Ninja, Node 22 and the Tauri CLI.
-Use a Developer PowerShell with the x64 MSVC environment initialized:
+Install the x64 Vulkan SDK (CI uses 1.4.370.0). Start a fresh x64 Developer
+PowerShell with `VULKAN_SDK` set and the SDK's Bin directory on PATH.
+Stage the redistributable loader and license before building:
 
 ```powershell
+./tools/setup-vulkan.ps1
 $env:CMAKE_GENERATOR = 'Ninja'
 $env:GGML_NATIVE = 'OFF'
 $env:GGML_AVX2 = 'ON'
@@ -66,7 +77,8 @@ libraries. Tauri automatically merges `src-tauri/tauri.windows.conf.json`; the
 CI overlay disables updater signing for preview packages only.
 
 The Windows workflow runs native Clippy and workspace tests, creates the NSIS
-installer, installs it in a temporary directory and checks the installed app's
+installer, installs it in a temporary directory, verifies Vulkan linkage and
+the bundled loader and license, then checks the installed app's
 WebSocket health endpoint without recording a meeting. It uploads the installer
 and checksum as the `kuali-windows-x64` artifact. A successful smoke check does
 not replace live Discord/browser microphone and speaker tests on a user's PC.

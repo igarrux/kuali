@@ -2850,7 +2850,7 @@ async fn start_meeting(
 
 /// Loads an already downloaded weight without hashing it on every meeting. If
 /// whisper.cpp rejects the file, Kuali then pays the one-time verification cost
-/// to distinguish damaged contents from a Metal or memory failure.
+/// to distinguish damaged contents from a GPU or memory failure.
 async fn load_model_for_meeting(
     inner: &Arc<Inner>,
     model: WhisperModel,
@@ -2899,7 +2899,7 @@ async fn load_model_without_gpu(
     config: &kuali_core::WhisperConfig,
     gpu_error: crate::stt_worker::WorkerError,
 ) -> Result<(), String> {
-    // GigaAM always runs on the CPU, so there is no Metal failure to retry.
+    // GigaAM always runs on the CPU, so there is no GPU failure to retry.
     if config.model.engine() == kuali_core::SpeechEngineKind::GigaAm {
         return Err(format!(
             "GigaAM no pudo cargar el modelo aunque sus pesos están íntegros. Libera memoria o elige un modelo de Whisper. Detalle: {gpu_error}"
@@ -2913,14 +2913,14 @@ async fn load_model_without_gpu(
 
     let mut cpu_config = config.clone();
     cpu_config.gpu = false;
-    tracing::warn!(%gpu_error, "Whisper failed with Metal; retrying on CPU");
+    tracing::warn!(%gpu_error, "Whisper failed with GPU; retrying on CPU");
     match inner.stt.load(path, &cpu_config).await {
         Ok(()) => {
             tracing::warn!("Whisper is using the CPU fallback for this meeting");
             Ok(())
         }
         Err(cpu_error) => Err(format!(
-            "Whisper no pudo cargar el modelo aunque sus pesos están íntegros. Fallaron Metal ({gpu_error}) y CPU ({cpu_error}). Libera memoria o elige Large v3 Q5."
+            "Whisper no pudo cargar el modelo aunque sus pesos están íntegros. Fallaron GPU ({gpu_error}) y CPU ({cpu_error}). Libera memoria o elige Large v3 Q5."
         )),
     }
 }
