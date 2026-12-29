@@ -169,7 +169,7 @@ export const ENGLISH_TRANSLATIONS = Object.freeze({
   "Preparando…": "Preparing…",
   "Extensión web": "Web extension",
   Procesamiento: "Processing",
-  "En tu Mac": "On your Mac",
+  "En tu equipo": "On your computer",
   "Pausar seguimiento de Discord": "Pause Discord following",
   Hoy: "Today",
   Ayer: "Yesterday",

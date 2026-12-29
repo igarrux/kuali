@@ -143,6 +143,7 @@ test("signed updates are checked at startup and deferred during active work", ()
   const tauriConfig = JSON.parse(
     readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"),
   );
+  assert.doesNotMatch(html, /En tu Mac/);
   assert.match(html, /id="cfg-automatic-updates"/);
   assert.match(html, /id="cfg-automatic-updates"[^>]*checked/);
   assert.match(html, /id="btn-check-update"/);

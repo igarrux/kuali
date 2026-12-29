@@ -184,7 +184,7 @@ export const RUSSIAN_TRANSLATIONS = Object.freeze({
   "Entrada a llamadas": "Подключение к звонкам",
   "Extensión web": "Веб-расширение",
   Procesamiento: "Обработка",
-  "En tu Mac": "На вашем Mac",
+  "En tu equipo": "На вашем компьютере",
   "Pausar seguimiento de Discord": "Приостановить слежение в Discord",
   Hoy: "Сегодня",
   Ayer: "Вчера",
