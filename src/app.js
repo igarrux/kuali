@@ -385,6 +385,7 @@ function maybeInstallUpdateAutomatically() {
 }
 
 async function checkForUpdates({ manual = false } = {}) {
+  if (state.storeManaged) return;
   if (["checking", "installing"].includes(state.updateStatus)) return;
   state.updateStatus = "checking";
   renderUpdateState();
@@ -412,6 +413,7 @@ async function checkForUpdates({ manual = false } = {}) {
 function scheduleUpdateChecks() {
   clearInterval(state.updateTimer);
   state.updateTimer = null;
+  if (state.storeManaged) return;
   state.updateTimer = setInterval(() => checkForUpdates(), UPDATE_CHECK_INTERVAL_MS);
 }
 
@@ -5393,7 +5395,7 @@ async function openSettings() {
     state.webhookChannels = [];
   }
   try {
-    state.autostartEnabled = await invoke("autostart_enabled");
+    state.autostartEnabled = !state.storeManaged && await invoke("autostart_enabled");
   } catch {
     state.autostartEnabled = false;
   }
@@ -6367,7 +6369,9 @@ async function saveSettings() {
   $("save-note").textContent = t("Guardando y moviendo pesos…");
   try {
     await invoke("set_config", { config: c });
-    await invoke("set_autostart_enabled", { enabled: $("cfg-autostart").checked });
+    if (!state.storeManaged) {
+      await invoke("set_autostart_enabled", { enabled: $("cfg-autostart").checked });
+    }
     state.autostartEnabled = $("cfg-autostart").checked;
     state.config = c;
     scheduleUpdateChecks();
@@ -7385,10 +7389,11 @@ async function boot() {
     renderUpdateState();
   });
 
-  const [snapshot, config, appVersion] = await Promise.all([
+  const [snapshot, config, appVersion, storeManaged] = await Promise.all([
     invoke("get_snapshot"),
     invoke("get_config"),
     invoke("app_version"),
+    invoke("store_managed"),
   ]);
   setLanguagePreference(config.application?.language ?? "auto", { notify: false });
   refreshGuideImages();
@@ -7398,6 +7403,14 @@ async function boot() {
   state.discordConnected = snapshot.discordConnected;
   state.config = config;
   state.appVersion = appVersion;
+  state.storeManaged = storeManaged;
+  if (storeManaged) {
+    // MSIX updates are delivered by the Store. Registry-based autostart
+    // cannot safely target the versioned installation directory.
+    $("cfg-autostart").closest("label").hidden = true;
+    $("cfg-automatic-updates").closest("label").hidden = true;
+    $("update-settings-status").closest(".settings-update-card").hidden = true;
+  }
   applyLiveSnapshot(snapshot, true);
   scheduleUpdateChecks();
   void checkForUpdates();

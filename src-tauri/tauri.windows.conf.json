@@ -5,14 +5,7 @@
       "../target/vulkan/vulkan-1.dll": "vulkan-1.dll",
       "../target/vulkan/VulkanRT-License.txt": "VulkanRT-License.txt"
     },
-    "targets": ["nsis"],
-    "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper" },
-      "nsis": {
-        "installMode": "currentUser",
-        "languages": ["English", "Spanish", "Russian"],
-        "displayLanguageSelector": true
-      }
-    }
+    "active": false,
+    "createUpdaterArtifacts": false
   }
 }

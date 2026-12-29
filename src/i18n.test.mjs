@@ -149,6 +149,12 @@ test("signed updates are checked at startup and deferred during active work", ()
   assert.match(html, /id="btn-install-update"/);
   assert.match(html, /id="app-version"/);
   assert.match(app, /invoke\("app_version"\)/);
+  assert.match(app, /invoke\("store_managed"\)/);
+  assert.match(app, /function checkForUpdates.*\n  if \(state.storeManaged\) return/);
+  assert.match(app, /function scheduleUpdateChecks[\s\S]*?if \(state.storeManaged\) return;\s+state.updateTimer/);
+  assert.match(commands, /fn store_managed[\s\S]*?cfg!\(windows\)/);
+  assert.match(commands, /fn check_for_update[^{]*\{\s+if store_managed\(\)/);
+  assert.match(commands, /fn install_update[^{]*\{\s+if store_managed\(\)/);
   assert.match(app, /UPDATE_CHECK_INTERVAL_MS = 6 \* 60 \* 60 \* 1000/);
   assert.match(app, /scheduleUpdateChecks\(\);\s+void checkForUpdates\(\);/);
   assert.doesNotMatch(app, /UPDATE_BOOT_DELAY_MS|updateBootTimer/);

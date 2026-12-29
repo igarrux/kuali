@@ -44,6 +44,12 @@ pub fn app_version(app: tauri::AppHandle) -> String {
     app.package_info().version.to_string()
 }
 
+/// Windows builds are delivered and updated exclusively by Microsoft Store.
+#[tauri::command]
+pub fn store_managed() -> bool {
+    cfg!(windows)
+}
+
 /// User-facing requirements that still prevent Kuali from operating.
 #[tauri::command]
 pub fn missing_requirements(engine: State<'_, Engine>) -> Vec<String> {
@@ -881,6 +887,9 @@ struct AppUpdateProgress {
 /// Checks GitHub's signed updater manifest without downloading the application.
 #[tauri::command]
 pub async fn check_for_update(app: tauri::AppHandle) -> Result<Option<AppUpdateInfo>, String> {
+    if store_managed() {
+        return Ok(None);
+    }
     let current_version = app.package_info().version.to_string();
     let update = app.updater().map_err(fail)?.check().await.map_err(fail)?;
     Ok(update.map(|update| AppUpdateInfo {
@@ -896,6 +905,9 @@ pub async fn install_update(
     app: tauri::AppHandle,
     engine: State<'_, Engine>,
 ) -> Result<bool, String> {
+    if store_managed() {
+        return Ok(false);
+    }
     if !engine.safe_for_update() {
         return Err(
             "Kuali terminará primero la reunión, transcripción y resumen en curso".to_string(),

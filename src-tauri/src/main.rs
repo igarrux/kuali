@@ -268,6 +268,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::get_config,
             commands::app_version,
+            commands::store_managed,
             commands::set_config,
             commands::missing_requirements,
             commands::get_snapshot,

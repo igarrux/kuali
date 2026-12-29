@@ -5,6 +5,11 @@ on:
     branches: [main, sandbox, feat/windows-build, feat/windows-vulkan]
   pull_request:
   workflow_dispatch:
+    inputs:
+      store:
+        description: Require the assigned Partner Center package identity
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +20,7 @@ concurrency:
 
 jobs:
   windows:
-    name: Windows x64 tests and installer
+    name: Windows x64 tests and MSIX
     runs-on: windows-2022
     timeout-minutes: 90
     env:
@@ -53,61 +58,27 @@ jobs:
           key: ${{ hashFiles('tools/whisper-vulkan.cmake') }}
       - name: Check formatting
         run: cargo fmt --all --check
-      - name: Test installer health probe
-        run: node --test tools/check-desktop-health.test.mjs
+      - name: Test MSIX manifest and health probe
+        run: node --test tools/check-desktop-health.test.mjs tools/windows-msix.test.mjs
       - name: Lint Windows code
         run: cargo clippy --workspace --all-targets --locked --target x86_64-pc-windows-msvc -- -D warnings
       - name: Test Windows workspace
         run: cargo test --workspace --locked --target x86_64-pc-windows-msvc
-      - name: Build installer without publishing
-        uses: tauri-apps/tauri-action@v0
-        with:
-          args: --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.ci.conf.json
-      - name: Install and smoke-test the packaged app
+      - name: Build the Store desktop application
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc -p kuali-app --features tauri/custom-protocol
+      - name: Pack MSIX and smoke-test its extracted payload
         shell: pwsh
+        env:
+          MSIX_REQUIRE_IDENTITY: ${{ inputs.store && 'true' || 'false' }}
+          MSIX_IDENTITY: ${{ inputs.store && vars.MSIX_IDENTITY || '' }}
+          MSIX_PUBLISHER: ${{ inputs.store && vars.MSIX_PUBLISHER || '' }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ inputs.store && vars.MSIX_PUBLISHER_DISPLAY_NAME || '' }}
         run: |
-          $installer = @(Get-ChildItem "$env:CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe")
-          if ($installer.Count -ne 1) { throw "Expected exactly one installer" }
-          $installDir = Join-Path $env:RUNNER_TEMP 'kuali-installed'
-          $setup = Start-Process $installer[0].FullName -ArgumentList "/S /D=$installDir" -Wait -PassThru
-          if ($setup.ExitCode -ne 0) { throw "Installer failed: $($setup.ExitCode)" }
-          $exe = Join-Path $installDir 'kuali.exe'
-          if (!(Test-Path $exe)) { throw "Installed executable is missing" }
-          if (!(Test-Path (Join-Path $installDir 'browser-extension/manifest.json'))) {
-            throw "Bundled browser extension is missing"
-          }
-          foreach ($file in 'vulkan-1.dll', 'VulkanRT-License.txt') {
-            $installed = Join-Path $installDir $file
-            if ((Get-FileHash $installed).Hash -ne (Get-FileHash "target/vulkan/$file").Hash) {
-              throw "Incorrect packaged $file"
-            }
-          }
-          if (!(dumpbin /dependents $exe | Select-String 'vulkan-1.dll' -SimpleMatch)) {
-            throw "Whisper was built without the Vulkan loader"
-          }
-          $app = Start-Process $exe -PassThru
-          try {
-            node tools/check-desktop-health.mjs
-            if ($LASTEXITCODE -ne 0) { throw "Packaged app did not become ready" }
-            $app.Refresh()
-            if ($app.HasExited) { throw "Packaged app exited unexpectedly" }
-          } finally {
-            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
-          }
-      - name: Checksum installer
-        shell: pwsh
-        run: |
-          $installers = @(Get-ChildItem "$env:CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe")
-          if ($installers.Count -ne 1) { throw "Expected exactly one NSIS installer" }
-          $installer = $installers[0]
-          $digest = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  $($installer.Name)" | Set-Content "$($installer.FullName).sha256" -Encoding ascii
-      - name: Save Windows installer
+          ./tools/package-msix.ps1 -Exe "$env:CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/kuali.exe" -Output "$env:CARGO_TARGET_DIR/msix"
+      - name: Save unsigned MSIX for validation or Partner Center
         uses: actions/upload-artifact@v4
         with:
-          name: kuali-windows-x64
-          path: |
-            ${{ env.CARGO_TARGET_DIR }}/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
-            ${{ env.CARGO_TARGET_DIR }}/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sha256
+          name: kuali-msix-x64-${{ inputs.store && 'store' || 'test' }}
+          path: ${{ env.CARGO_TARGET_DIR }}/msix/*.msix
           if-no-files-found: error
           retention-days: 30
