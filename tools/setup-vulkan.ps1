@@ -30,6 +30,12 @@ if ($InstallSdk) {
     }
 }
 
+# whisper-rs-sys forwards CMAKE_* variables to its private source build.
+$env:CMAKE_PROJECT_INCLUDE = (Join-Path $PSScriptRoot 'whisper-vulkan.cmake').Replace('\', '/')
+if ($env:GITHUB_ENV) {
+    "CMAKE_PROJECT_INCLUDE=$env:CMAKE_PROJECT_INCLUDE" >> $env:GITHUB_ENV
+}
+
 # whisper-rs links vulkan-1.dll at process startup, even on CPU-only machines.
 $components = "VulkanRT-X64-$version-Components"
 $archive = Get-VulkanPackage "$components.zip" 'c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f'

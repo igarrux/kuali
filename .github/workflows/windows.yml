@@ -50,6 +50,7 @@ jobs:
         with:
           cache-on-failure: true
           env-vars: GGML_NATIVE GGML_AVX2 VULKAN_SDK
+          key: ${{ hashFiles('tools/whisper-vulkan.cmake') }}
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Test installer health probe
