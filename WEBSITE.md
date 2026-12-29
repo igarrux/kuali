@@ -1,7 +1,7 @@
 # Kuali website
 
 The public website is a dependency-free static site in [`website/`](website/).
-Production is served from <https://kuali.garrux.dev> by the `kuali-site`
+Production is served from <https://kuali.igarrux.com> by the `kuali-site`
 Cloudflare Worker using Workers Static Assets. The Wrangler configuration at
 [`wrangler.jsonc`](wrangler.jsonc) is the deployment source of truth.
 It pins the public Worker to the `Garrux` Cloudflare account so non-interactive
@@ -35,8 +35,23 @@ preview URLs from being indexed.
 
 ## Canonical URL
 
-SEO metadata uses `https://kuali.garrux.dev/` as the canonical site. Keep this
+SEO metadata uses `https://kuali.igarrux.com/` as the canonical site. Keep this
 origin in every public page, `website/robots.txt`, and `website/sitemap.xml`.
 Every English page must link to its Spanish equivalent and vice versa through
 `hreflang`; update the sitemap and website tests whenever a public page is
 added or renamed.
+
+## Windows Store links
+
+Until the public listing is available, both Windows actions lead to the
+localized requirements. After confirming that the public Microsoft Store
+listing is Kuali, run the following from the repository root with its
+12-character product ID (not the package name).
+
+```sh
+node tools/link-microsoft-store.mjs "$STORE_PRODUCT_ID"
+npm run check:website
+```
+
+Review the two landing pages and both guides before deployment. The command
+writes static HTTPS links that also work when JavaScript is disabled.

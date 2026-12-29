@@ -4,25 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kuali — Local Discord and Google Meet transcription</title>
-    <meta name="description" content="Kuali separates Discord and Google Meet speakers before local transcription, then creates searchable notes with your existing AI tools. Free and open source.">
+    <meta name="description" content="Transcribe Discord and Google Meet locally on macOS or Windows. Kuali identifies speakers and turns meetings into searchable notes and tasks.">
     <meta name="author" content="Jhon Guerrero">
     <meta name="theme-color" content="#090d12">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://kuali.garrux.dev/">
-    <link rel="alternate" hreflang="en" href="https://kuali.garrux.dev/">
-    <link rel="alternate" hreflang="es" href="https://kuali.garrux.dev/es/">
-    <link rel="alternate" hreflang="x-default" href="https://kuali.garrux.dev/">
+    <link rel="canonical" href="https://kuali.igarrux.com/">
+    <link rel="alternate" hreflang="en" href="https://kuali.igarrux.com/">
+    <link rel="alternate" hreflang="es" href="https://kuali.igarrux.com/es/">
+    <link rel="alternate" hreflang="x-default" href="https://kuali.igarrux.com/">
     <link rel="icon" href="./assets/kuali-logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./assets/icon.png">
     <link rel="manifest" href="./site.webmanifest">
     <link rel="sitemap" type="application/xml" href="./sitemap.xml">
-    <link rel="stylesheet" href="./assets/site.css?v=20260811-3">
+    <link rel="stylesheet" href="./assets/site.css?v=20261229-1">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Kuali">
     <meta property="og:title" content="Kuali — Local transcription for Discord and Google Meet">
     <meta property="og:description" content="Free, open-source meeting transcription built in Rust. The bot, speech models, and meeting library run locally on your computer.">
-    <meta property="og:url" content="https://kuali.garrux.dev/">
-    <meta property="og:image" content="https://kuali.garrux.dev/assets/kuali-app.png">
+    <meta property="og:url" content="https://kuali.igarrux.com/">
+    <meta property="og:image" content="https://kuali.igarrux.com/assets/kuali-app.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1220">
     <meta property="og:image:height" content="820">
@@ -32,19 +32,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Kuali — Local Discord and Google Meet transcription">
     <meta name="twitter:description" content="Built in Rust, about 40 MB while waiting, and a local speech model loaded only when a meeting needs it.">
-    <meta name="twitter:image" content="https://kuali.garrux.dev/assets/kuali-app.png">
+    <meta name="twitter:image" content="https://kuali.igarrux.com/assets/kuali-app.png">
     <meta name="twitter:image:alt" content="The Kuali desktop app showing its local meeting library and connection status">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Kuali",
-        "url": "https://kuali.garrux.dev/",
+        "url": "https://kuali.igarrux.com/",
         "description": "Free, open-source meeting transcription that separates Discord and Google Meet speakers before local processing and can reuse existing AI tools.",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "macOS",
-        "softwareVersion": "0.1.13",
-        "screenshot": "https://kuali.garrux.dev/assets/kuali-app.png",
+        "operatingSystem": ["macOS 13.4+ (Apple Silicon)", "Windows 10/11 x64 (AVX2)"],
+        "softwareVersion": "0.1.19",
+        "screenshot": "https://kuali.igarrux.com/assets/kuali-app.png",
         "featureList": [
           "Speaker separation before transcription without post-recording diarization",
           "Native desktop core built in Rust",
@@ -53,12 +53,12 @@
           "Discord and Google Meet integrations",
           "Searchable meeting library",
           "Three-step interactive setup for Discord and Google Meet",
-          "Optional summaries through Claude Code, Codex, Gemini CLI, API providers, or OpenAI-compatible endpoints",
+          "Optional summaries through Claude Code, Codex, Gemini CLI (macOS), API providers, or OpenAI-compatible endpoints",
           "Interactive Discord summaries, key points, decisions, questions, tasks, and full transcripts",
           "Signed Standard Webhooks"
         ],
         "license": "https://github.com/igarrux/kuali/blob/main/LICENSE",
-        "downloadUrl": "https://github.com/igarrux/kuali/releases/latest",
+        "downloadUrl": "https://kuali.igarrux.com/guides/#install",
         "codeRepository": "https://github.com/igarrux/kuali",
         "sameAs": [
           "https://github.com/igarrux/kuali",
@@ -79,7 +79,7 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Kuali",
-        "url": "https://kuali.garrux.dev/",
+        "url": "https://kuali.igarrux.com/",
         "description": "Official website for the open-source Kuali meeting transcription application.",
         "inLanguage": ["en", "es"]
       }
@@ -112,7 +112,7 @@
         ]
       }
     </script>
-    <script src="./assets/site.js?v=20260811-3" defer></script>
+    <script src="./assets/site.js?v=20261229-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -146,8 +146,8 @@
             <h1>Your meetings become <span class="text-gradient">usable memory.</span></h1>
             <p class="hero-lead">Kuali connects to Discord and Google Meet, transcribes every participant live on your computer, and turns the result into searchable decisions and tasks.</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="https://kuali.garrux.dev/guides/#install">Download for macOS <span aria-hidden="true">↓</span></a>
-              <a class="button" href="https://github.com/igarrux/kuali">View on GitHub <span aria-hidden="true">↗</span></a>
+              <a class="button button-primary" href="./guides/#install">Download for macOS <span aria-hidden="true">↓</span></a>
+              <a class="button" data-store-link href="./guides/#windows">Windows · Coming soon</a>
             </div>
             <div class="hero-note" role="list" aria-label="Product highlights">
               <span role="listitem">Speakers separated before transcription</span>
@@ -194,7 +194,7 @@
           <div class="runtime-intro" data-reveal>
             <span class="eyebrow">Native by design</span>
             <h2>Lightweight while waiting.<br>Powerful when it matters.</h2>
-            <p>Kuali is a native Rust app. Its Discord bot runs from your Mac, and browser meetings reach Kuali over <code>127.0.0.1</code>. There is no Kuali server in the middle. Whisper enters memory only when the first active meeting needs it and is released after the last one ends.</p>
+            <p>Kuali is a native Rust app. Its Discord bot runs from your computer, and browser meetings reach Kuali over <code>127.0.0.1</code>. There is no Kuali server in the middle. Whisper enters memory only when the first active meeting needs it and is released after the last one ends.</p>
           </div>
           <ul class="runtime-grid" aria-label="Kuali runtime facts">
             <li class="runtime-card" data-reveal><strong>Rust</strong><h3>Native desktop core</h3><p>Fast startup, predictable memory use, and no web runtime carrying the app while it waits.</p></li>
@@ -228,7 +228,7 @@
               <span class="feature-stat">CLI OR API</span>
               <span class="feature-icon" aria-hidden="true">03</span>
               <h3>Use the AI you already configured</h3>
-              <p>Reuse an authenticated Claude Code, Codex, or Gemini CLI session for summaries. Prefer an API? Kuali also supports Anthropic, OpenAI, Gemini, and OpenAI-compatible providers such as Ollama or LM Studio.</p>
+              <p>On macOS, reuse an authenticated Claude Code, Codex, or Gemini CLI session for summaries. On both Windows and macOS, you can use APIs from Anthropic, OpenAI, Gemini, and OpenAI-compatible providers such as Ollama or LM Studio.</p>
             </article>
             <article class="feature-card" data-reveal>
               <span class="feature-stat">AUTOMATIC</span>
@@ -289,7 +289,7 @@
 
       <section class="section" id="install">
         <div class="container install-panel" data-reveal>
-          <div><span class="eyebrow">Install Kuali</span><h2>Two commands.<br>No mystery.</h2></div>
+          <div><span class="eyebrow">Install Kuali</span><h2>Windows or macOS?</h2><p>Windows 10/11 x64 · Microsoft Store. Whisper uses Vulkan on compatible GPUs and falls back to CPU.</p><a class="button button-primary windows-link" data-store-link href="./guides/#windows">Windows requirements</a></div>
           <div>
             <div class="terminal">
               <div class="terminal-head"><span>Terminal · macOS</span><button class="copy-button" type="button" data-copy-target="install-command" data-copied-label="Copied" data-error-label="Select and copy">Copy</button></div>
@@ -321,7 +321,7 @@
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand"><a class="brand" href="./"><img src="./assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Private, local-first meeting transcription with real speaker attribution.</p></div>
-          <div class="footer-column"><strong>Product</strong><a href="./discord-meeting-transcription/">Discord transcription</a><a href="./google-meet-transcription/">Google Meet transcription</a><a href="./guides/#install">Download</a></div>
+          <div class="footer-column"><strong>Product</strong><a href="./discord-meeting-transcription/">Discord transcription</a><a href="./google-meet-transcription/">Google Meet transcription</a><a href="./guides/#install">macOS</a><a href="./guides/#windows">Windows</a></div>
           <div class="footer-column"><strong>Learn</strong><a href="./guides/">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="#faq">FAQ</a></div>
           <div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div>
         </div>

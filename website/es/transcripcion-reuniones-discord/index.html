@@ -8,21 +8,21 @@
     <meta name="author" content="Jhon Guerrero">
     <meta name="theme-color" content="#090d12">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://kuali.garrux.dev/es/transcripcion-reuniones-discord/">
-    <link rel="alternate" hreflang="en" href="https://kuali.garrux.dev/discord-meeting-transcription/">
-    <link rel="alternate" hreflang="es" href="https://kuali.garrux.dev/es/transcripcion-reuniones-discord/">
-    <link rel="alternate" hreflang="x-default" href="https://kuali.garrux.dev/discord-meeting-transcription/">
+    <link rel="canonical" href="https://kuali.igarrux.com/es/transcripcion-reuniones-discord/">
+    <link rel="alternate" hreflang="en" href="https://kuali.igarrux.com/discord-meeting-transcription/">
+    <link rel="alternate" hreflang="es" href="https://kuali.igarrux.com/es/transcripcion-reuniones-discord/">
+    <link rel="alternate" hreflang="x-default" href="https://kuali.igarrux.com/discord-meeting-transcription/">
     <link rel="icon" href="../../assets/kuali-logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../../assets/icon.png">
     <link rel="manifest" href="../../site.webmanifest">
     <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
-    <link rel="stylesheet" href="../../assets/site.css?v=20260811-3">
+    <link rel="stylesheet" href="../../assets/site.css?v=20261229-1">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Kuali">
     <meta property="og:title" content="Transcripción de Discord que sabe quién habló">
     <meta property="og:description" content="Kuali entra a canales de voz, conserva la identidad de cada participante, transcribe localmente y entrega resultados fáciles de buscar.">
-    <meta property="og:url" content="https://kuali.garrux.dev/es/transcripcion-reuniones-discord/">
-    <meta property="og:image" content="https://kuali.garrux.dev/assets/kuali-app.es.png">
+    <meta property="og:url" content="https://kuali.igarrux.com/es/transcripcion-reuniones-discord/">
+    <meta property="og:image" content="https://kuali.igarrux.com/assets/kuali-app.es.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1220">
     <meta property="og:image:height" content="820">
@@ -32,29 +32,29 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Transcripción local de reuniones de Discord — Kuali">
     <meta name="twitter:description" content="Identidad por hablante, Whisper local, reuniones fáciles de buscar, resúmenes, tareas y webhooks firmados.">
-    <meta name="twitter:image" content="https://kuali.garrux.dev/assets/kuali-app.es.png">
+    <meta name="twitter:image" content="https://kuali.igarrux.com/assets/kuali-app.es.png">
     <meta name="twitter:image:alt" content="Kuali mostrando una biblioteca local y el estado de la conexión con Discord">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Transcripción de reuniones de Discord por persona",
-        "url": "https://kuali.garrux.dev/es/transcripcion-reuniones-discord/",
+        "url": "https://kuali.igarrux.com/es/transcripcion-reuniones-discord/",
         "description": "Transcripción local y open source de reuniones de Discord con identidad real por participante.",
         "inLanguage": "es",
-        "isPartOf": { "@type": "WebSite", "name": "Kuali", "url": "https://kuali.garrux.dev/es/" },
+        "isPartOf": { "@type": "WebSite", "name": "Kuali", "url": "https://kuali.igarrux.com/es/" },
         "about": {
           "@type": "SoftwareApplication",
           "name": "Kuali",
           "applicationCategory": "BusinessApplication",
-          "operatingSystem": "macOS",
+          "operatingSystem": ["macOS 13.4+ (Apple Silicon)", "Windows 10/11 x64 (AVX2)"],
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
         },
         "breadcrumb": {
           "@type": "BreadcrumbList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.garrux.dev/es/" },
-            { "@type": "ListItem", "position": 2, "name": "Transcripción de reuniones de Discord", "item": "https://kuali.garrux.dev/es/transcripcion-reuniones-discord/" }
+            { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.igarrux.com/es/" },
+            { "@type": "ListItem", "position": 2, "name": "Transcripción de reuniones de Discord", "item": "https://kuali.igarrux.com/es/transcripcion-reuniones-discord/" }
           ]
         }
       }
@@ -82,7 +82,7 @@
         ]
       }
     </script>
-    <script src="../../assets/site.js?v=20260811-3" defer></script>
+    <script src="../../assets/site.js?v=20261229-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -128,7 +128,7 @@
           <div class="guide-content">
             <section class="guide-section" id="identidad" data-reveal><span class="eyebrow">Atribución por hablante</span><h2>Los nombres vienen de Discord, no de adivinar voces.</h2><p>Cada usuario se controla mediante un ID de plataforma conservado como texto. Entrar tarde, compartir pantalla, dejar de hablar por un rato o cambiar de actividad no crea un nuevo hablante anónimo. Las llamadas simultáneas también mantienen participantes y relojes independientes.</p><p>Esa identidad permite asignar tareas, filtrar por persona, mostrar avatares y conservar exactamente quién dijo cada fragmento.</p></section>
             <section class="guide-section" id="consentimiento" data-reveal><span class="eyebrow">Aviso de grabación</span><h2>El consentimiento forma parte de la llamada.</h2><p>Cuando Kuali entra, reproduce y publica el aviso configurado. Quienes llegan después escuchan el mismo mensaje y un registro anexado cronológicamente conserva la entrada del participante y la hora del aviso. Kuali excluye su propia voz de la transcripción.</p></section>
-            <section class="guide-section" id="resultados" data-reveal><span class="eyebrow">Después de la llamada</span><h2>Legible dentro de Discord. Completo cuando lo necesitas.</h2><p>Kuali puede publicar una tarjeta mientras prepara el resumen opcional y actualizar ese mismo mensaje al terminar. Los botones abren de forma privada el resumen, puntos clave, decisiones, preguntas y transcripción paginada; los archivos descargables conservan todo el contenido.</p><p>Los resultados pueden reutilizar una sesión autenticada de Claude Code, Codex o Gemini CLI, o usar el proveedor API que elijas. Dentro de la aplicación, cada reunión se puede buscar por canal, fecha, participante, título y palabras de la transcripción.</p></section>
+            <section class="guide-section" id="resultados" data-reveal><span class="eyebrow">Después de la llamada</span><h2>Legible dentro de Discord. Completo cuando lo necesitas.</h2><p>Kuali puede publicar una tarjeta mientras prepara el resumen opcional y actualizar ese mismo mensaje al terminar. Los botones abren de forma privada el resumen, puntos clave, decisiones, preguntas y transcripción paginada; los archivos descargables conservan todo el contenido.</p><p>En macOS, los resultados pueden reutilizar una sesión autenticada de Claude Code, Codex o Gemini CLI, o usar el proveedor API que elijas. En Windows, elige un proveedor por API. Dentro de la aplicación, cada reunión se puede buscar por canal, fecha, participante, título y palabras de la transcripción.</p></section>
             <section class="guide-section" id="privacidad" data-reveal><span class="eyebrow">Local por defecto</span><h2>La voz se procesa en tu computadora.</h2><p>El audio de Discord se procesa en memoria. Silero y Whisper corren localmente, y Kuali no guarda una grabación. Los datos permanecen dentro del directorio local de Kuali hasta que los elimines.</p><p>Los resúmenes son opcionales. Una transcripción llega a un LLM externo únicamente cuando activas esa función y configuras el proveedor.</p></section>
             <section class="guide-section" id="integraciones" data-reveal><span class="eyebrow">Interoperabilidad</span><h2>Envía reuniones terminadas a tus propias herramientas.</h2><p>Los Standard Webhooks firmados pueden suscribirse globalmente o a un canal de Discord. El evento <code>meeting.completed</code> contiene participantes, transcripción con tiempos, estado del resumen, resultados y tareas; nunca el audio original.</p><p><a class="button" href="../guides/#webhooks">Leer la guía de webhooks <span aria-hidden="true">→</span></a></p></section>
           </div>
@@ -140,6 +140,6 @@
       <section class="section"><div class="container install-panel" data-reveal><div><span class="eyebrow">Tres pasos simples</span><h2>Crea. Pega. Autoriza. Listo.</h2></div><div><p>Kuali muestra cada clic, obtiene por sí mismo el ID de la aplicación y prepara los ámbitos y permisos necesarios. Nunca construyes una URL de OAuth ni editas un archivo de configuración.</p><p><a class="button button-primary" href="../guides/#discord">Abrir la guía de Discord <span aria-hidden="true">→</span></a></p></div></div></section>
     </main>
 
-    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Transcripción local y open source de reuniones con atribución real.</p></div><div class="footer-column"><strong>Producto</strong><a href="./">Transcripción de Discord</a><a href="../transcripcion-google-meet/">Transcripción de Google Meet</a><a href="../guides/#instalar">Descargar</a></div><div class="footer-column"><strong>Aprende</strong><a href="../guides/">Guía de instalación</a><a href="https://github.com/igarrux/kuali/blob/main/README.es.md">Documentación</a><a href="#preguntas">Preguntas</a></div><div class="footer-column"><strong>Proyecto</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribuir</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.es.md">Privacidad</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Construido a la vista de todos. Tus reuniones siguen siendo tuyas.</span></div></div></footer>
+    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Transcripción local y open source de reuniones con atribución real.</p></div><div class="footer-column"><strong>Producto</strong><a href="./">Transcripción de Discord</a><a href="../transcripcion-google-meet/">Transcripción de Google Meet</a><a href="../guides/#instalar">macOS</a><a href="../guides/#windows">Windows</a></div><div class="footer-column"><strong>Aprende</strong><a href="../guides/">Guía de instalación</a><a href="https://github.com/igarrux/kuali/blob/main/README.es.md">Documentación</a><a href="#preguntas">Preguntas</a></div><div class="footer-column"><strong>Proyecto</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribuir</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.es.md">Privacidad</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Construido a la vista de todos. Tus reuniones siguen siendo tuyas.</span></div></div></footer>
   </body>
 </html>

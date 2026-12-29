@@ -24,7 +24,7 @@
   <a href="#privacidad">Privacidad</a> ·
   <a href="#desarrollo">Desarrollo</a> ·
   <a href="#comunidad">Comunidad</a> ·
-  <a href="https://kuali.garrux.dev/es/">Sitio web</a>
+  <a href="https://kuali.igarrux.com/es/">Sitio web</a>
 </p>
 
 ![Aplicación de Kuali mostrando su biblioteca local y el estado de las integraciones](website/assets/kuali-app.es.png)
@@ -74,9 +74,9 @@ cuando una reunión activa lo necesita y lo libera de la RAM al finalizar la
 suscripción ni una cuenta alojada por Kuali.
 
 Conoce los flujos de
-[transcripción de Discord](https://kuali.garrux.dev/es/transcripcion-reuniones-discord/)
+[transcripción de Discord](https://kuali.igarrux.com/es/transcripcion-reuniones-discord/)
 y
-[transcripción de Google Meet](https://kuali.garrux.dev/es/transcripcion-google-meet/)
+[transcripción de Google Meet](https://kuali.igarrux.com/es/transcripcion-google-meet/)
 en el sitio oficial.
 
 ## Funciones
@@ -108,7 +108,7 @@ en el sitio oficial.
 - Filtros de tareas por persona, reunión, estado y rango de fechas.
 - Webhooks firmados con la reunión terminada y su transcripción completa.
 - Interfaz en español, inglés y ruso, configuración guiada, controles en la
-  barra de menús e inicio automático.
+  barra de menús e inicio automático en macOS.
 
 ## Inicio rápido
 
@@ -120,10 +120,9 @@ xattr -dr com.apple.quarantine /Applications/Kuali.app
 ```
 
 Para compilar desde el código fuente, instala Rust 1.89+, CMake y un toolchain
-de C/C++. Node.js 22+ solo hace falta para desarrollar y probar la extensión.
+de C/C++. Node.js 22+ se usa para la extensión, las pruebas y el paquete MSIX.
 
-
-Versión preliminar para Windows x64: [instalación, límites y compilación](docs/windows.md).
+Windows x64 · [Microsoft Store, Vulkan y compilación](docs/windows.md).
 
 ```sh
 git clone https://github.com/igarrux/kuali.git

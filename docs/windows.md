@@ -1,12 +1,12 @@
-# Windows x64 preview
+# Kuali for Windows x64 · Microsoft Store
 
 ## Español
 
-Esta compilación está destinada a Windows 10/11 de 64 bits (Intel/AMD con AVX2).
-Ejecuta `Kuali_0.1.19_x64-setup.exe` e instala Kuali para tu usuario.
-El instalador descarga WebView2 si no está disponible; requiere conexión a
-Internet en ese caso. Abre Kuali desde el menú Inicio y elige un modelo de voz.
-Los modelos se descargan por separado, no vienen dentro del instalador.
+La edición de Windows se distribuirá exclusivamente por Microsoft Store.
+La tienda gestionará la instalación y las actualizaciones. Requiere Windows 10
+versión 2004 o posterior, o Windows 11, un procesador x64 con AVX2 y WebView2.
+Abre Kuali desde Inicio y descarga un modelo de voz. Los modelos se descargan
+por separado.
 
 Instala también la extensión Kuali desde Chrome Web Store. La misma extensión
 sirve en macOS y Windows: con la app abierta, inicia una reunión compatible y
@@ -23,40 +23,29 @@ pulsa grabar explícitamente. La conexión con la app usa solo el equipo local.
 - Para resúmenes y preguntas, configura un proveedor por API, incluido un
   servidor local compatible. Los proveedores Claude Code/Codex/Gemini CLI se
   mantienen bloqueados hasta implementar aislamiento de procesos en Windows.
-- El artefacto de CI es una versión preliminar sin firma Authenticode. Windows
-  puede mostrar un aviso de editor desconocido. Comprueba la procedencia y el
-  SHA-256 adjunto antes de instalarlo.
-- Las actualizaciones automáticas de Windows todavía no están publicadas en el
-  canal estable. Esta versión preliminar se actualiza instalando un nuevo paquete.
 
 ## English
 
-This preview targets 64-bit Windows 10/11 (Intel/AMD with AVX2). Run the `*-setup.exe`
-installer, install for the current user, then open Kuali from the Start menu.
-WebView2 is downloaded if missing. Voice models are downloaded separately.
-Install the same Kuali Chrome Web Store extension used on macOS, keep the app
-open and explicitly start recording in a supported meeting.
+The Windows edition will be distributed and updated exclusively through
+Microsoft Store. It requires Windows 10 version 2004 or later or Windows 11,
+an x64 processor with AVX2 and WebView2. Open Kuali from Start and download
+a speech model. Install the Kuali Chrome Web Store extension for browser
+meetings, keep the desktop app open and start recording explicitly.
 
 Whisper defaults to Vulkan on supported NVIDIA, AMD or Intel drivers. The
 installer includes the Vulkan loader. Whisper falls back to CPU if there is
 no supported device or GPU model loading fails. Set `whisper.gpu` to `false`
 to force CPU. GigaAM still runs on CPU.
 
-App data and
-settings live in the user's application directories. Models default to
+App data and settings live in the user's application directories. Models default to
 `%USERPROFILE%\.kuali` and can be moved from settings. LLM API providers (including
 local compatible servers) are supported. CLI providers remain blocked because
 Windows process confinement has not been implemented.
 
-CI installers are unsigned previews, not stable releases. Verify the attached
-SHA-256 and source before installation. Windows may report an unknown publisher.
-The stable updater channel does not yet carry Windows builds; install a newer
-preview manually when available.
-
 ## Build and validation
 
 Install Visual Studio 2022 C++ Build Tools and the Windows SDK, Rust 1.89+ with
-`x86_64-pc-windows-msvc`, LLVM/libclang, CMake, Ninja, Node 22 and the Tauri CLI.
+`x86_64-pc-windows-msvc`, LLVM/libclang, CMake, Ninja, and Node 22.
 Install the x64 Vulkan SDK (CI uses 1.4.370.0). Start a fresh x64 Developer
 PowerShell with `VULKAN_SDK` set and the SDK's Bin directory on PATH.
 Stage the redistributable loader and license before building:
@@ -71,16 +60,39 @@ $env:GGML_AVX2 = 'ON'
 $env:CMAKE_MSVC_RUNTIME_LIBRARY = 'MultiThreaded'
 $env:CMAKE_POLICY_DEFAULT_CMP0091 = 'NEW'
 cargo test --workspace --locked --target x86_64-pc-windows-msvc
-cargo tauri build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.ci.conf.json
+cargo build --release --locked --target x86_64-pc-windows-msvc -p kuali-app --features tauri/custom-protocol
+./tools/package-msix.ps1 -Exe "$env:CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/kuali.exe" -Output "$env:CARGO_TARGET_DIR/msix"
 ```
 
-The Windows target configuration selects the static CRT to match Sherpa's MT
-libraries. Tauri automatically merges `src-tauri/tauri.windows.conf.json`; the
-CI overlay disables updater signing for preview packages only.
+Run the packaging check with Kuali closed. The Windows SDK validates the
+manifest and unpacks the MSIX. The script checks the bundled resources,
+Vulkan linkage and the extracted application's local WebSocket endpoint.
+It does not test installation under a Store identity or exercise a real GPU.
 
-The Windows workflow runs native Clippy and workspace tests, creates the NSIS
-installer, installs it in a temporary directory, verifies Vulkan linkage and
-the bundled loader and license, then checks the installed app's
-WebSocket health endpoint without recording a meeting. It uploads the installer
-and checksum as the `kuali-windows-x64` artifact. A successful smoke check does
-not replace live Discord/browser microphone and speaker tests on a user's PC.
+## Microsoft Store submission
+
+1. Register at [Microsoft Store developer](https://storedeveloper.microsoft.com/)
+   and reserve **Kuali** as an MSIX app. Copy the values from Partner Center
+   under Product management → Product identity. Keep the Store product ID
+   separate from the package identity.
+2. Set these repository Actions variables for a Store build, or environment
+   variables for local packaging. Copy punctuation and capitalization exactly.
+
+   | Variable | Partner Center |
+   | --- | --- |
+   | `MSIX_IDENTITY` | Package/Identity/Name |
+   | `MSIX_PUBLISHER` | Package/Identity/Publisher including `CN=` |
+   | `MSIX_PUBLISHER_DISPLAY_NAME` | Package/Properties/PublisherDisplayName |
+
+3. Once the Windows workflow is on the default branch, run **Windows** with
+   the **store** input selected. Locally set `$env:MSIX_REQUIRE_IDENTITY = 'true'`
+   before packaging. The package version is the desktop version with one
+   added to its major component and a final zero reserved for the Store.
+   The default CI artifact uses `Kuali.BuildTest` and is only for validation.
+4. Upload the unsigned MSIX from `kuali-msix-x64-store` through Partner Center.
+   Microsoft signs the certified package. Use the [listing draft](microsoft-store.md)
+   and real Windows screenshots. Verify the packaged app on a test device,
+   including model downloads, loopback, GPU and CPU transcription, and updates.
+5. Once the product page is public, follow [the website instructions](../WEBSITE.md)
+   to enable the direct Microsoft Store links. Never host the CI artifact as
+   an installer.

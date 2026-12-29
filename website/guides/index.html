@@ -4,24 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Install and configure Kuali — Complete setup guide</title>
-    <meta name="description" content="Install Kuali on macOS, download Whisper weights, connect Discord and browser meetings, and configure signed Standard Webhooks step by step.">
+    <meta name="description" content="Install Kuali on macOS and Windows, download Whisper weights, connect Discord and browser meetings, and configure signed Standard Webhooks step by step.">
     <meta name="author" content="Jhon Guerrero">
     <meta name="theme-color" content="#090d12">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://kuali.garrux.dev/guides/">
-    <link rel="alternate" hreflang="en" href="https://kuali.garrux.dev/guides/">
-    <link rel="alternate" hreflang="es" href="https://kuali.garrux.dev/es/guides/">
-    <link rel="alternate" hreflang="x-default" href="https://kuali.garrux.dev/guides/">
+    <link rel="canonical" href="https://kuali.igarrux.com/guides/">
+    <link rel="alternate" hreflang="en" href="https://kuali.igarrux.com/guides/">
+    <link rel="alternate" hreflang="es" href="https://kuali.igarrux.com/es/guides/">
+    <link rel="alternate" hreflang="x-default" href="https://kuali.igarrux.com/guides/">
     <link rel="icon" href="../assets/kuali-logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../assets/icon.png">
     <link rel="sitemap" type="application/xml" href="../sitemap.xml">
-    <link rel="stylesheet" href="../assets/site.css?v=20260811-3">
+    <link rel="stylesheet" href="../assets/site.css?v=20261229-1">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Kuali">
     <meta property="og:title" content="Install and configure Kuali">
-    <meta property="og:description" content="A complete, visual guide for macOS, local models, Discord, browser meetings, and Standard Webhooks.">
-    <meta property="og:url" content="https://kuali.garrux.dev/guides/">
-    <meta property="og:image" content="https://kuali.garrux.dev/assets/discord/en/new-application.png">
+    <meta property="og:description" content="A complete, visual guide for macOS and Windows, local models, Discord, browser meetings, and Standard Webhooks.">
+    <meta property="og:url" content="https://kuali.igarrux.com/guides/">
+    <meta property="og:image" content="https://kuali.igarrux.com/assets/discord/en/new-application.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="2560">
     <meta property="og:image:height" content="1440">
@@ -30,27 +30,27 @@
     <meta property="og:locale:alternate" content="es_419">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Install and configure Kuali">
-    <meta name="twitter:description" content="A visual guide for macOS, local Whisper models, Discord, Google Meet, and signed Standard Webhooks.">
-    <meta name="twitter:image" content="https://kuali.garrux.dev/assets/discord/en/new-application.png">
+    <meta name="twitter:description" content="A visual guide for macOS and Windows, local Whisper models, Discord, Google Meet, and signed Standard Webhooks.">
+    <meta name="twitter:image" content="https://kuali.igarrux.com/assets/discord/en/new-application.png">
     <meta name="twitter:image:alt" content="Kuali setup guide showing the Discord Developer Portal">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "Install and configure Kuali",
-        "description": "Install Kuali on macOS and connect it to Discord and browser meetings.",
-        "url": "https://kuali.garrux.dev/guides/",
-        "image": "https://kuali.garrux.dev/assets/discord/en/new-application.png",
+        "description": "Install Kuali on macOS and Windows, then connect it to Discord and browser meetings.",
+        "url": "https://kuali.igarrux.com/guides/",
+        "image": "https://kuali.igarrux.com/assets/discord/en/new-application.png",
         "author": { "@type": "Person", "name": "Jhon Guerrero" },
         "inLanguage": "en",
         "totalTime": "PT15M",
         "tool": [
-          { "@type": "HowToTool", "name": "A Mac with Apple Silicon" },
-          { "@type": "HowToTool", "name": "Homebrew" },
+          { "@type": "HowToTool", "name": "Apple Silicon Mac or Windows x64 PC with AVX2" },
+          { "@type": "HowToTool", "name": "Homebrew (macOS)" },
           { "@type": "HowToTool", "name": "A Discord account or Chromium-based browser" }
         ],
         "step": [
-          { "@type": "HowToStep", "name": "Install Kuali", "text": "Install the Kuali cask and explicitly remove quarantine after reviewing the command." },
+          { "@type": "HowToStep", "name": "Install Kuali", "text": "Use Homebrew on macOS or get the Windows edition through Microsoft Store." },
           { "@type": "HowToStep", "name": "Choose an integration", "text": "Create a Discord bot or load the browser extension included with Kuali." },
           { "@type": "HowToStep", "name": "Download a transcription model", "text": "Open Kuali and download the Whisper model that fits your computer." },
           { "@type": "HowToStep", "name": "Start a meeting", "text": "Join a call and confirm that Kuali shows speaker activity and live transcription." }
@@ -62,12 +62,12 @@
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.garrux.dev/" },
-          { "@type": "ListItem", "position": 2, "name": "Setup guide", "item": "https://kuali.garrux.dev/guides/" }
+          { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.igarrux.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Setup guide", "item": "https://kuali.igarrux.com/guides/" }
         ]
       }
     </script>
-    <script src="../assets/site.js?v=20260811-3" defer></script>
+    <script src="../assets/site.js?v=20261229-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#guide-content">Skip to guide</a>
@@ -89,7 +89,7 @@
       <div class="guide-layout container" id="guide-content">
         <nav class="guide-toc" aria-label="Guide sections">
           <strong>On this page</strong>
-          <a href="#install">Install Kuali</a>
+          <a href="#install">macOS</a><a href="#windows">Windows</a>
           <a href="#model">Choose a model</a>
           <a href="#discord">Connect Discord</a>
           <a href="#browser">Browser meetings</a>
@@ -99,9 +99,9 @@
 
         <div class="guide-content">
           <section class="guide-section" id="install" data-reveal>
-            <span class="eyebrow">01 · Desktop</span>
+            <span class="eyebrow">01 · macOS</span>
             <h2>Install Kuali on macOS</h2>
-            <p>The current release supports macOS 13.4 or newer on Apple Silicon. Homebrew verifies the checksum pinned by Kuali’s tap before installing the application.</p>
+            <p>The Mac version requires macOS 13.4 or newer on Apple Silicon. Homebrew verifies the checksum pinned by Kuali’s tap before installing the application.</p>
             <div class="terminal">
               <div class="terminal-head"><span>Terminal · macOS</span><button class="copy-button" type="button" data-copy-target="guide-install-command" data-copied-label="Copied" data-error-label="Select and copy">Copy</button></div>
               <pre id="guide-install-command"><span class="prompt">$ </span>brew install --cask igarrux/kuali/kuali
@@ -110,15 +110,24 @@
             <p>Open Kuali from Applications. On first launch, the app opens its guided setup automatically. You can return to it later from the Guide button.</p>
           </section>
 
+          <section class="guide-section" id="windows" data-reveal>
+            <span class="eyebrow">01 · Windows x64 · Microsoft Store</span>
+            <h2>Kuali for Windows</h2>
+            <p>Requires Windows 10 (version 2004 or later) or Windows 11, an Intel or AMD x64 processor with AVX2 and Microsoft Edge WebView2. Microsoft Store handles installation and updates.</p>
+            <p data-store-pending>The Windows edition is not available yet. The Microsoft Store link will appear here once Kuali is published.</p>
+            <p>Open Kuali from Start and download a Whisper model. Start with Large v3 Turbo Q5. Whisper uses Vulkan by default on compatible NVIDIA, AMD and Intel GPUs. If no compatible GPU is available or the model fails to load on it, Whisper retries on CPU.</p>
+            <p>For summaries, use an API provider or a local server like Ollama. CLI integrations are unavailable on Windows.</p>
+          </section>
+
           <section class="guide-section" id="model" data-reveal>
             <span class="eyebrow">02 · Transcription</span>
             <h2>Download a Whisper model</h2>
             <p>Kuali includes the transcription engine, but model weights are downloaded separately. At least one model must be ready before initial setup can finish. If none is installed, Kuali keeps a model panel visible throughout the app instead of leaving transcription silently unavailable.</p>
             <div class="guide-steps">
-              <article class="guide-step"><div><h3>Choose the performance level that fits your Mac</h3><p><strong>Light</strong> uses Large v3 Turbo Q5 and is recommended for fast, accurate live transcription. <strong>Balanced</strong> uses Large v3 Turbo, <strong>Precise</strong> uses Large v3 Q5 for difficult audio, and <strong>Highest accuracy</strong> uses Kuali's reproducible Large v3 Q8 quantization. Kuali shows estimated RAM, download size, and the technical model name for every level.</p></div></article>
+              <article class="guide-step"><div><h3>Choose the performance level that fits your computer</h3><p><strong>Light</strong> uses Large v3 Turbo Q5 and is recommended for fast, accurate live transcription. <strong>Balanced</strong> uses Large v3 Turbo, <strong>Precise</strong> uses Large v3 Q5 for difficult audio, and <strong>Highest accuracy</strong> uses Kuali's reproducible Large v3 Q8 quantization. Kuali shows estimated RAM, download size, and the technical model name for every level.</p></div></article>
               <article class="guide-step"><div><h3>Start the download</h3><p>Select a model from the persistent model panel or open <strong>Settings → Transcription → Storage</strong> and choose <strong>Download selected model</strong>. The progress indicator remains visible while you use other parts of Kuali. Keep the app open until verification finishes.</p></div></article>
               <article class="guide-step"><div><h3>You can join a call while it downloads</h3><p>If a meeting starts before the model is ready, Kuali keeps the captured audio queued in memory and transcribes it when the download completes. Nothing already captured is discarded.</p></div></article>
-              <article class="guide-step"><div><h3>Choose where weights live</h3><p>The default models folder is <code>~/.kuali</code>. Use <strong>Models folder → Choose…</strong> to move downloaded or partial weights elsewhere. Kuali preserves the selected language and special terminology when moving them.</p></div></article>
+              <article class="guide-step"><div><h3>Choose where weights live</h3><p>The default models folder is <code>~/.kuali</code> on macOS and <code>%USERPROFILE%\.kuali</code> on Windows. Use <strong>Models folder → Choose…</strong> to move downloaded or partial weights elsewhere. Kuali preserves the selected language and special terminology when moving them.</p></div></article>
               <article class="guide-step"><div><h3>Manage downloaded weights</h3><p>Under <strong>Downloaded weights</strong>, delete only the models you no longer need. If you remove the last one, the persistent model panel appears again until another model is ready.</p></div></article>
               <article class="guide-step"><div><h3>The model uses RAM only during meetings</h3><p>Kuali loads Whisper when the first active meeting needs it, shares that instance across concurrent meetings, and releases it after the final one ends. In testing on Apple Silicon, the Rust app used about <strong>40 MB while waiting</strong> and up to about <strong>600 MB while transcribing with the recommended Q5 model</strong>. Actual use varies. The downloaded weights remain on disk.</p></div></article>
               <article class="guide-step"><div><h3>Add product names to the vocabulary</h3><p>In <strong>Settings → Transcription → Custom vocabulary</strong>, add names such as internal products, acronyms, or people that Whisper should preserve.</p></div></article>
@@ -195,6 +204,6 @@ webhook-signature: v1,BASE64_SIGNATURE
       <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-lightbox-image alt="">
     </dialog>
 
-    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Private, local-first meeting transcription with real speaker attribution.</p></div><div class="footer-column"><strong>Product</strong><a href="../discord-meeting-transcription/">Discord transcription</a><a href="../google-meet-transcription/">Google Meet transcription</a><a href="./#install">Download</a></div><div class="footer-column"><strong>Learn</strong><a href="./">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="../#faq">FAQ</a></div><div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Built in the open. Your meetings stay yours.</span></div></div></footer>
+    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Private, local-first meeting transcription with real speaker attribution.</p></div><div class="footer-column"><strong>Product</strong><a href="../discord-meeting-transcription/">Discord transcription</a><a href="../google-meet-transcription/">Google Meet transcription</a><a href="./#install">macOS</a><a href="#windows">Windows</a></div><div class="footer-column"><strong>Learn</strong><a href="./">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="../#faq">FAQ</a></div><div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Built in the open. Your meetings stay yours.</span></div></div></footer>
   </body>
 </html>

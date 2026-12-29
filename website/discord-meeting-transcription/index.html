@@ -8,21 +8,21 @@
     <meta name="author" content="Jhon Guerrero">
     <meta name="theme-color" content="#090d12">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://kuali.garrux.dev/discord-meeting-transcription/">
-    <link rel="alternate" hreflang="en" href="https://kuali.garrux.dev/discord-meeting-transcription/">
-    <link rel="alternate" hreflang="es" href="https://kuali.garrux.dev/es/transcripcion-reuniones-discord/">
-    <link rel="alternate" hreflang="x-default" href="https://kuali.garrux.dev/discord-meeting-transcription/">
+    <link rel="canonical" href="https://kuali.igarrux.com/discord-meeting-transcription/">
+    <link rel="alternate" hreflang="en" href="https://kuali.igarrux.com/discord-meeting-transcription/">
+    <link rel="alternate" hreflang="es" href="https://kuali.igarrux.com/es/transcripcion-reuniones-discord/">
+    <link rel="alternate" hreflang="x-default" href="https://kuali.igarrux.com/discord-meeting-transcription/">
     <link rel="icon" href="../assets/kuali-logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../assets/icon.png">
     <link rel="manifest" href="../site.webmanifest">
     <link rel="sitemap" type="application/xml" href="../sitemap.xml">
-    <link rel="stylesheet" href="../assets/site.css?v=20260811-3">
+    <link rel="stylesheet" href="../assets/site.css?v=20261229-1">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Kuali">
     <meta property="og:title" content="Discord meeting transcription that knows who spoke">
     <meta property="og:description" content="Kuali joins Discord voice channels, preserves participant identity, transcribes locally, and delivers searchable meeting results.">
-    <meta property="og:url" content="https://kuali.garrux.dev/discord-meeting-transcription/">
-    <meta property="og:image" content="https://kuali.garrux.dev/assets/kuali-app.png">
+    <meta property="og:url" content="https://kuali.igarrux.com/discord-meeting-transcription/">
+    <meta property="og:image" content="https://kuali.igarrux.com/assets/kuali-app.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1220">
     <meta property="og:image:height" content="820">
@@ -32,29 +32,29 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Local Discord meeting transcription — Kuali">
     <meta name="twitter:description" content="Live speaker identity, local Whisper transcription, searchable notes, summaries, tasks, and signed webhooks.">
-    <meta name="twitter:image" content="https://kuali.garrux.dev/assets/kuali-app.png">
+    <meta name="twitter:image" content="https://kuali.igarrux.com/assets/kuali-app.png">
     <meta name="twitter:image:alt" content="Kuali showing a local meeting library and Discord connection status">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Discord meeting transcription with speaker identity",
-        "url": "https://kuali.garrux.dev/discord-meeting-transcription/",
+        "url": "https://kuali.igarrux.com/discord-meeting-transcription/",
         "description": "Local, open-source Discord meeting transcription with real participant identity.",
         "inLanguage": "en",
-        "isPartOf": { "@type": "WebSite", "name": "Kuali", "url": "https://kuali.garrux.dev/" },
+        "isPartOf": { "@type": "WebSite", "name": "Kuali", "url": "https://kuali.igarrux.com/" },
         "about": {
           "@type": "SoftwareApplication",
           "name": "Kuali",
           "applicationCategory": "BusinessApplication",
-          "operatingSystem": "macOS",
+          "operatingSystem": ["macOS 13.4+ (Apple Silicon)", "Windows 10/11 x64 (AVX2)"],
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
         },
         "breadcrumb": {
           "@type": "BreadcrumbList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.garrux.dev/" },
-            { "@type": "ListItem", "position": 2, "name": "Discord meeting transcription", "item": "https://kuali.garrux.dev/discord-meeting-transcription/" }
+            { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.igarrux.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Discord meeting transcription", "item": "https://kuali.igarrux.com/discord-meeting-transcription/" }
           ]
         }
       }
@@ -82,7 +82,7 @@
         ]
       }
     </script>
-    <script src="../assets/site.js?v=20260811-3" defer></script>
+    <script src="../assets/site.js?v=20261229-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -128,7 +128,7 @@
           <div class="guide-content">
             <section class="guide-section" id="identity" data-reveal><span class="eyebrow">Speaker attribution</span><h2>Names come from Discord, not diarization guesses.</h2><p>Every Discord user is tracked with a string-safe platform ID. Joining late, changing activity, sharing a screen, or temporarily stopping speech does not create a new anonymous speaker. Separate call sessions also keep independent participants and clocks.</p><p>This platform identity lets Kuali assign tasks to a participant, filter work by person, show avatars, and preserve exactly who said each transcript segment.</p></section>
             <section class="guide-section" id="consent" data-reveal><span class="eyebrow">Recording notice</span><h2>Consent is part of the call lifecycle.</h2><p>When Kuali joins, it plays and posts the configured disclosure. Participants who arrive later hear the same notice, and an append-only audit log records participant arrivals and notice times. Kuali excludes its own announcement from transcription.</p></section>
-            <section class="guide-section" id="results" data-reveal><span class="eyebrow">After the call</span><h2>Readable in Discord. Complete when you need it.</h2><p>Kuali can publish one compact meeting card while the optional summary is prepared and update that same message when processing finishes. Buttons open the summary, key points, decisions, open questions, and paginated transcript privately, while downloadable text files preserve the complete output.</p><p>Insights can reuse an authenticated Claude Code, Codex, or Gemini CLI session, or use the API provider you choose. Inside the desktop app, every meeting remains searchable by channel, date, participant, title, and words from the transcript.</p></section>
+            <section class="guide-section" id="results" data-reveal><span class="eyebrow">After the call</span><h2>Readable in Discord. Complete when you need it.</h2><p>Kuali can publish one compact meeting card while the optional summary is prepared and update that same message when processing finishes. Buttons open the summary, key points, decisions, open questions, and paginated transcript privately, while downloadable text files preserve the complete output.</p><p>On macOS, insights can reuse an authenticated Claude Code, Codex, or Gemini CLI session, or use the API provider you choose. On Windows, choose an API provider. Inside the desktop app, every meeting remains searchable by channel, date, participant, title, and words from the transcript.</p></section>
             <section class="guide-section" id="privacy" data-reveal><span class="eyebrow">Local by default</span><h2>Voice is decoded on your computer.</h2><p>Discord audio is processed in memory. Silero voice activity detection and Whisper run locally, and Kuali does not keep an audio recording. Meeting data stays in Kuali's local application directory until you delete it.</p><p>Summaries are optional. A transcript reaches an external LLM only when you enable summaries and configure that provider yourself.</p></section>
             <section class="guide-section" id="integrations" data-reveal><span class="eyebrow">Interoperability</span><h2>Send completed meetings to your own tools.</h2><p>Signed Standard Webhooks can subscribe globally or to one Discord channel. The <code>meeting.completed</code> event contains participants, timestamped transcript, summary status, insights, and tasks—never the original audio.</p><p><a class="button" href="../guides/#webhooks">Read the webhook guide <span aria-hidden="true">→</span></a></p></section>
           </div>
@@ -140,6 +140,6 @@
       <section class="section"><div class="container install-panel" data-reveal><div><span class="eyebrow">Three simple steps</span><h2>Create. Paste. Authorize. Done.</h2></div><div><p>Kuali shows every click, obtains the application ID itself, and prepares the required scopes and permissions. You never build an OAuth URL or edit a configuration file.</p><p><a class="button button-primary" href="../guides/#discord">Open the Discord setup guide <span aria-hidden="true">→</span></a></p></div></div></section>
     </main>
 
-    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Open-source, local meeting transcription with real speaker attribution.</p></div><div class="footer-column"><strong>Product</strong><a href="./">Discord transcription</a><a href="../google-meet-transcription/">Google Meet transcription</a><a href="../guides/#install">Download</a></div><div class="footer-column"><strong>Learn</strong><a href="../guides/">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="#faq">FAQ</a></div><div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Built in the open. Your meetings stay yours.</span></div></div></footer>
+    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Open-source, local meeting transcription with real speaker attribution.</p></div><div class="footer-column"><strong>Product</strong><a href="./">Discord transcription</a><a href="../google-meet-transcription/">Google Meet transcription</a><a href="../guides/#install">macOS</a><a href="../guides/#windows">Windows</a></div><div class="footer-column"><strong>Learn</strong><a href="../guides/">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="#faq">FAQ</a></div><div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Built in the open. Your meetings stay yours.</span></div></div></footer>
   </body>
 </html>

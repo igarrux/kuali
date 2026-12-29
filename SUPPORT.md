@@ -2,7 +2,7 @@
 
 ## Setup and usage questions
 
-Read the [visual setup guide](https://kuali.garrux.dev/guides/) first. If the
+Read the [visual setup guide](https://kuali.igarrux.com/guides/) first. If the
 answer is not there, open a
 [GitHub Discussion](https://github.com/igarrux/kuali/discussions/categories/q-a)
 so the answer can help other users.

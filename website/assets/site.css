@@ -2116,7 +2116,7 @@ a.platform-badge:hover {
   }
 
   .guide-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
 
@@ -2170,4 +2170,35 @@ a.platform-badge:hover {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Keep both desktop downloads aligned when the hero narrows. */
+.hero-copy .hero-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  max-width: 31rem;
+}
+
+.hero-copy .hero-actions .button {
+  padding-inline: 10px;
+}
+
+.windows-link {
+  margin-top: 24px;
+}
+
+#windows [data-store-pending] {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+  color: var(--text);
+}
+
+.guide-content,
+.guide-hero {
+  overflow-wrap: anywhere;
+}
+
+/* The guide already reserves space for the sticky header on the page. */
+.guide-section[id] {
+  scroll-margin-top: 0;
 }

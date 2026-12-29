@@ -77,7 +77,7 @@ test("all public pages contain unique and complete SEO metadata", () => {
 
     assert.match(html, /<meta name="author" content="Jhon Guerrero">/);
     assert.match(html, /<meta name="robots" content="index, follow, max-image-preview:large">/);
-    assert.match(canonical, /^https:\/\/kuali\.garrux\.dev\//);
+    assert.match(canonical, /^https:\/\/kuali\.igarrux\.com\//);
     assert.equal(openGraphUrl, canonical, `${page} Open Graph URL must match canonical`);
     assert.equal((html.match(/rel="alternate" hreflang=/g) ?? []).length, 3, `${page} hreflang count`);
     assert.match(html, /<link rel="sitemap" type="application\/xml"/);
@@ -139,7 +139,7 @@ test("markup keeps identifiers and image descriptions coherent", () => {
   }
 });
 
-test("installation remains an explicit two-command flow", () => {
+test("macOS installation remains an explicit two-command flow", () => {
   const install = "brew install --cask igarrux/kuali/kuali";
   const quarantine = "xattr -dr com.apple.quarantine /Applications/Kuali.app";
   for (const page of installationPages) {
@@ -213,14 +213,28 @@ test("landing pages lead with Kuali's distinctive meeting workflow", () => {
   assert.ok(spanish.indexOf("Configuración extremadamente simple") < spanish.indexOf('id="rendimiento"'));
 });
 
-test("download actions lead to installation while the secondary action opens GitHub", () => {
-  const english = read("index.html");
-  const spanish = read("es/index.html");
-
-  assert.match(english, /href="https:\/\/kuali\.garrux\.dev\/guides\/#install">Download for macOS/);
-  assert.match(english, /href="https:\/\/github\.com\/igarrux\/kuali">View on GitHub/);
-  assert.match(spanish, /href="https:\/\/kuali\.garrux\.dev\/es\/guides\/#instalar">Descargar para macOS/);
-  assert.match(spanish, /href="https:\/\/github\.com\/igarrux\/kuali">Ver en GitHub/);
+test("Windows installation goes only to the assigned Store listing or the pending guide", () => {
+  for (const prefix of ["", "es/"]) {
+    const home = read(prefix + "index.html");
+    const guide = read(prefix + "guides/index.html");
+    const hero = home.match(/<div class="hero-actions">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(hero?.includes(`href="./guides/#${prefix ? "instalar" : "install"}"`));
+    assert.match(home, /"operatingSystem": \["macOS [^"]+", "Windows 10\/11 x64 \(AVX2\)"\]/);
+    assert.match(home, /href="https:\/\/github\.com\/igarrux\/kuali">GitHub/);
+    const windows = guide.match(/<section class="guide-section" id="windows"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(windows);
+    for (const term of ["AVX2", "Vulkan", "CPU", "WebView2", "Microsoft Store", "CLI"]) {
+      assert.ok(windows.includes(term), term);
+    }
+    assert.doesNotMatch(home + guide, /\.exe\b|\.msix\b|windows-v0/i);
+    const link = hero.match(/data-store-link href="([^"]+)"/)?.[1];
+    if (windows.includes("data-store-pending")) {
+      assert.equal(link, "./guides/#windows");
+    } else {
+      assert.match(link, /^https:\/\/apps\.microsoft\.com\/detail\/[A-Z0-9]{12}$/);
+      assert.ok(windows.includes(`href="${link}"`));
+    }
+  }
 });
 
 test("both guides document model weights and Standard Webhooks", () => {
@@ -296,7 +310,7 @@ test("only experimental platform dots use the orange status color", () => {
   assert.match(styles, /--experimental: #f59e0b/);
   assert.match(styles, /\.platform-badge\.experimental i \{[\s\S]*?background: var\(--experimental\)/);
   assert.doesNotMatch(styles, /\.platform-badge\.experimental small/);
-  for (const page of publicPages) assert.match(read(page), /site\.css\?v=20260811/);
+  for (const page of publicPages) assert.match(read(page), /site\.css\?v=20261229/);
 });
 
 test("platform pages target real search intents with substantive product details", () => {
@@ -339,7 +353,7 @@ test("Cloudflare Workers is the only website deployment target", () => {
 
 test("deployment metadata, security policy, and duplicate-host indexing rules are present", () => {
   assert.doesNotThrow(() => JSON.parse(read("site.webmanifest")));
-  assert.match(read("robots.txt"), /Sitemap: https:\/\/kuali\.garrux\.dev\/sitemap\.xml/);
+  assert.match(read("robots.txt"), /Sitemap: https:\/\/kuali\.igarrux\.com\/sitemap\.xml/);
   assert.match(read("_headers"), /Content-Security-Policy:/);
   assert.match(read("_headers"), /frame-ancestors 'none'/);
   assert.match(read("_headers"), /workers\.dev\/\*/);
@@ -385,8 +399,8 @@ test("the site has no remote runtime dependencies", () => {
 test("machine-readable project summary points to canonical product and contributor docs", () => {
   const summary = read("llms.txt");
   assert.match(summary, /^# Kuali/m);
-  assert.match(summary, /https:\/\/kuali\.garrux\.dev\/discord-meeting-transcription\//);
-  assert.match(summary, /https:\/\/kuali\.garrux\.dev\/google-meet-transcription\//);
+  assert.match(summary, /https:\/\/kuali\.igarrux\.com\/discord-meeting-transcription\//);
+  assert.match(summary, /https:\/\/kuali\.igarrux\.com\/google-meet-transcription\//);
   assert.match(summary, /https:\/\/github\.com\/igarrux\/kuali\/blob\/main\/CONTRIBUTING\.md/);
   assert.match(summary, /native desktop core is written in Rust/);
   assert.match(summary, /about 40 MB while waiting/);

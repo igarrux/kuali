@@ -8,21 +8,21 @@
     <meta name="author" content="Jhon Guerrero">
     <meta name="theme-color" content="#090d12">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://kuali.garrux.dev/google-meet-transcription/">
-    <link rel="alternate" hreflang="en" href="https://kuali.garrux.dev/google-meet-transcription/">
-    <link rel="alternate" hreflang="es" href="https://kuali.garrux.dev/es/transcripcion-google-meet/">
-    <link rel="alternate" hreflang="x-default" href="https://kuali.garrux.dev/google-meet-transcription/">
+    <link rel="canonical" href="https://kuali.igarrux.com/google-meet-transcription/">
+    <link rel="alternate" hreflang="en" href="https://kuali.igarrux.com/google-meet-transcription/">
+    <link rel="alternate" hreflang="es" href="https://kuali.igarrux.com/es/transcripcion-google-meet/">
+    <link rel="alternate" hreflang="x-default" href="https://kuali.igarrux.com/google-meet-transcription/">
     <link rel="icon" href="../assets/kuali-logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../assets/icon.png">
     <link rel="manifest" href="../site.webmanifest">
     <link rel="sitemap" type="application/xml" href="../sitemap.xml">
-    <link rel="stylesheet" href="../assets/site.css?v=20260811-3">
+    <link rel="stylesheet" href="../assets/site.css?v=20261229-1">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Kuali">
     <meta property="og:title" content="Local Google Meet transcription with real participants">
     <meta property="og:description" content="The Kuali extension captures Meet participant context and sends live audio only to the desktop app running on your computer.">
-    <meta property="og:url" content="https://kuali.garrux.dev/google-meet-transcription/">
-    <meta property="og:image" content="https://kuali.garrux.dev/assets/kuali-app.png">
+    <meta property="og:url" content="https://kuali.igarrux.com/google-meet-transcription/">
+    <meta property="og:image" content="https://kuali.igarrux.com/assets/kuali-app.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1220">
     <meta property="og:image:height" content="820">
@@ -32,29 +32,29 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Local Google Meet transcription — Kuali">
     <meta name="twitter:description" content="Live participant-aware transcription, local Whisper, searchable notes, optional summaries, tasks, and signed webhooks.">
-    <meta name="twitter:image" content="https://kuali.garrux.dev/assets/kuali-app.png">
+    <meta name="twitter:image" content="https://kuali.igarrux.com/assets/kuali-app.png">
     <meta name="twitter:image:alt" content="Kuali showing a local meeting library and browser meeting connection status">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Local Google Meet transcription with speaker identity",
-        "url": "https://kuali.garrux.dev/google-meet-transcription/",
+        "url": "https://kuali.igarrux.com/google-meet-transcription/",
         "description": "Local, open-source Google Meet transcription with live participant context.",
         "inLanguage": "en",
-        "isPartOf": { "@type": "WebSite", "name": "Kuali", "url": "https://kuali.garrux.dev/" },
+        "isPartOf": { "@type": "WebSite", "name": "Kuali", "url": "https://kuali.igarrux.com/" },
         "about": {
           "@type": "SoftwareApplication",
           "name": "Kuali",
           "applicationCategory": "BusinessApplication",
-          "operatingSystem": "macOS",
+          "operatingSystem": ["macOS 13.4+ (Apple Silicon)", "Windows 10/11 x64 (AVX2)"],
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
         },
         "breadcrumb": {
           "@type": "BreadcrumbList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.garrux.dev/" },
-            { "@type": "ListItem", "position": 2, "name": "Google Meet transcription", "item": "https://kuali.garrux.dev/google-meet-transcription/" }
+            { "@type": "ListItem", "position": 1, "name": "Kuali", "item": "https://kuali.igarrux.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Google Meet transcription", "item": "https://kuali.igarrux.com/google-meet-transcription/" }
           ]
         }
       }
@@ -82,7 +82,7 @@
         ]
       }
     </script>
-    <script src="../assets/site.js?v=20260811-3" defer></script>
+    <script src="../assets/site.js?v=20261229-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -129,7 +129,7 @@
             <section class="guide-section" id="capture" data-reveal><span class="eyebrow">Browser integration</span><h2>The extension is a bridge, not a cloud recorder.</h2><p>The Kuali extension packages all of its JavaScript and audio processing code. It connects to the desktop app over <code>127.0.0.1</code>, rejects ordinary website origins, and does not upload the meeting to a Kuali server.</p><p>Capture begins only after a user action and a consent confirmation. The recording indicator remains visible while the meeting is active.</p></section>
             <section class="guide-section" id="identity" data-reveal><span class="eyebrow">Speaker context</span><h2>Participant state travels with the voice.</h2><p>Kuali keeps stable platform identifiers as strings and refreshes names and avatars as Meet exposes them. Switching tabs does not intentionally rename a known person, and a muted participant is not treated as an active speaker merely because the device microphone still exists.</p><p>When Meet exposes a separate track, Kuali preserves it. When a meeting mode exposes only mixed audio, Kuali labels the source honestly rather than inventing an attribution.</p></section>
             <section class="guide-section" id="local" data-reveal><span class="eyebrow">On-device speech recognition</span><h2>Whisper and Silero run beside the meeting.</h2><p>Silero removes keyboard noise, hum, taps, and other non-speech segments before Whisper receives them. You choose the transcription model, language, storage location, and special vocabulary from the desktop app.</p><p>Raw PCM is processed in memory and is not retained as an audio recording. The searchable transcript and meeting metadata stay in Kuali's local application directory.</p></section>
-            <section class="guide-section" id="results" data-reveal><span class="eyebrow">Meeting output</span><h2>Search, summarize, assign, or integrate.</h2><p>The completed meeting is searchable by title, participant, date, source, and transcript text. Optional processing through Claude Code, Codex, Gemini CLI, or your chosen API provider can generate a short title, summary, key points, decisions, open questions, and tasks assigned to participants.</p><p>Signed Standard Webhooks can send the completed record to tools you explicitly subscribe. Neither summaries nor webhooks are enabled without your configuration.</p></section>
+            <section class="guide-section" id="results" data-reveal><span class="eyebrow">Meeting output</span><h2>Search, summarize, assign, or integrate.</h2><p>The completed meeting is searchable by title, participant, date, source, and transcript text. Optional processing through Claude Code, Codex, Gemini CLI (macOS), or your chosen API provider can generate a short title, summary, key points, decisions, open questions, and tasks assigned to participants.</p><p>Signed Standard Webhooks can send the completed record to tools you explicitly subscribe. Neither summaries nor webhooks are enabled without your configuration.</p></section>
             <section class="guide-section" id="limits" data-reveal><span class="eyebrow">Platform support</span><h2>Google Meet is the stable browser integration.</h2><p>Kuali's Meet workflow has dedicated capture, participant, mute, lifecycle, and end-to-end tests. Microsoft Teams and Zoom remain experimental with partial support and may expose less complete participant or audio information in some meeting modes.</p></section>
           </div>
         </div>
@@ -140,6 +140,6 @@
       <section class="section"><div class="container install-panel" data-reveal><div><span class="eyebrow">Three simple steps</span><h2>Install. Pin. Confirm. Done.</h2></div><div><p>The Chrome Web Store handles installation and updates; Kuali discovers the desktop app locally. No unpacked extension, developer mode, or manual port configuration.</p><p><a class="button button-primary" href="https://chromewebstore.google.com/detail/kuali/cgojkmdggflcggedmapamcmkelgaahhp">Install from Chrome Web Store <span aria-hidden="true">↗</span></a></p></div></div></section>
     </main>
 
-    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Open-source, local meeting transcription with real speaker attribution.</p></div><div class="footer-column"><strong>Product</strong><a href="../discord-meeting-transcription/">Discord transcription</a><a href="./">Google Meet transcription</a><a href="../guides/#install">Download</a></div><div class="footer-column"><strong>Learn</strong><a href="../guides/">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="#faq">FAQ</a></div><div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Built in the open. Your meetings stay yours.</span></div></div></footer>
+    <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="../"><img src="../assets/kuali-logo.svg" width="35" height="35" alt=""><span>Kuali</span></a><p>Open-source, local meeting transcription with real speaker attribution.</p></div><div class="footer-column"><strong>Product</strong><a href="../discord-meeting-transcription/">Discord transcription</a><a href="./">Google Meet transcription</a><a href="../guides/#install">macOS</a><a href="../guides/#windows">Windows</a></div><div class="footer-column"><strong>Learn</strong><a href="../guides/">Setup guide</a><a href="https://github.com/igarrux/kuali/blob/main/README.md">Documentation</a><a href="#faq">FAQ</a></div><div class="footer-column"><strong>Project</strong><a href="https://github.com/igarrux/kuali">GitHub</a><a href="https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/igarrux/kuali/blob/main/PRIVACY.md">Privacy policy</a></div></div><div class="footer-bottom"><span><a href="https://github.com/igarrux/kuali/blob/main/LICENSE">MIT</a> · Jhon Guerrero · <span data-current-year>2026</span></span><span>Built in the open. Your meetings stay yours.</span></div></div></footer>
   </body>
 </html>

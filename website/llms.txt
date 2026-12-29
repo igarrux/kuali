@@ -4,19 +4,21 @@
 
 ## Product
 
-- [Official website](https://kuali.garrux.dev/): English product overview, privacy boundary, features, and download.
-- [Sitio oficial en español](https://kuali.garrux.dev/es/): Descripción del producto, privacidad, funciones y descarga.
-- [Discord meeting transcription](https://kuali.garrux.dev/discord-meeting-transcription/): Native participant identity, consent notices, live transcription, and Discord delivery.
-- [Google Meet transcription](https://kuali.garrux.dev/google-meet-transcription/): Browser capture, participant context, local processing, and meeting lifecycle.
+- [Official website](https://kuali.igarrux.com/): English product overview, privacy boundary, features, and download.
+- [Sitio oficial en español](https://kuali.igarrux.com/es/): Descripción del producto, privacidad, funciones y descarga.
+- [Discord meeting transcription](https://kuali.igarrux.com/discord-meeting-transcription/): Native participant identity, consent notices, live transcription, and Discord delivery.
+- [Google Meet transcription](https://kuali.igarrux.com/google-meet-transcription/): Browser capture, participant context, local processing, and meeting lifecycle.
 
 ## Documentation and source
 
-- [Setup guide](https://kuali.garrux.dev/guides/): macOS installation, Whisper models, Discord, browser meetings, and Standard Webhooks.
+- [Setup guide](https://kuali.igarrux.com/guides/): macOS and Windows installation, Whisper models, Discord, browser meetings, and Standard Webhooks.
 - [GitHub repository](https://github.com/igarrux/kuali): Source code, releases, issues, and contribution documentation.
 - [Privacy policy](https://github.com/igarrux/kuali/blob/main/PRIVACY.md): Data processing, storage, optional destinations, and deletion.
 - [Contributing](https://github.com/igarrux/kuali/blob/main/CONTRIBUTING.md): Development environment, architecture, testing, and pull request expectations.
 
 ## Key facts
+
+- [Windows 10/11 x64](https://kuali.igarrux.com/guides/#windows) requires AVX2. Whisper uses Vulkan by default on supported GPUs and falls back to CPU. Microsoft Store is the only Windows distribution channel. Use API providers for summaries on Windows.
 
 - Discord and Google Meet are stable integrations.
 - Microsoft Teams and Zoom are experimental with partial support.

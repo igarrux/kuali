@@ -24,7 +24,7 @@
   <a href="#privacy">Privacy</a> ·
   <a href="#development">Development</a> ·
   <a href="#community">Community</a> ·
-  <a href="https://kuali.garrux.dev/">Website</a>
+  <a href="https://kuali.igarrux.com/">Website</a>
 </p>
 
 ![The Kuali desktop app showing its local meeting library and connection status](website/assets/kuali-app.png)
@@ -69,9 +69,9 @@ releases it from RAM after the final active meeting ends. The project is free
 and open source; no Kuali subscription or hosted account is required.
 
 Learn about the dedicated
-[Discord transcription](https://kuali.garrux.dev/discord-meeting-transcription/)
+[Discord transcription](https://kuali.igarrux.com/discord-meeting-transcription/)
 and
-[Google Meet transcription](https://kuali.garrux.dev/google-meet-transcription/)
+[Google Meet transcription](https://kuali.igarrux.com/google-meet-transcription/)
 workflows on the official website.
 
 ## Features
@@ -101,7 +101,7 @@ workflows on the official website.
 - Task filters by person, meeting, status, and date range.
 - Signed webhooks containing the completed meeting and full transcript.
 - English, Spanish, and Russian interface, guided setup, menu-bar
-  controls, and launch at login.
+  controls, and launch at login on macOS.
 
 ## Quick start
 
@@ -113,10 +113,9 @@ xattr -dr com.apple.quarantine /Applications/Kuali.app
 ```
 
 To build from source, install Rust 1.89+, CMake, and a C/C++ toolchain. Node.js
-22+ is needed only for extension development and tests.
+22+ is needed for extension development, tests and MSIX packaging.
 
-
-Windows x64 preview: [installation, limitations and build instructions](docs/windows.md).
+Windows x64 · [Microsoft Store, Vulkan and build instructions](docs/windows.md).
 
 ```sh
 git clone https://github.com/igarrux/kuali.git
